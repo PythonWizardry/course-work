@@ -1,0 +1,8 @@
+Course_work.docx
+design-decisions.md
+
+# Python environments
+venv/
+.venv/
+env/
+.env
