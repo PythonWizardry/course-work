@@ -1,8 +1,43 @@
-Course_work.docx
-design-decisions.md
+# Environment variables (keep the example file)
+.env
+.env.*
+!.env.example
 
-# Python environments
+# Python
+__pycache__/
+*.py[cod]
 venv/
 .venv/
 env/
-.env
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+npm-debug.log*
+
+# IDE / editors
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Office lock files
+~$*
+
+# Local-only files (not part of the repository)
+Course_work.docx
+design-decisions.md
+CLAUDE.md
+docs/

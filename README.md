@@ -16,7 +16,7 @@ Layered: routers → services → repositories → models.
 Design patterns (GoF): Facade, Observer, Strategy, State, Factory Method, Template Method.
 
 ## Diagrams
-UML use case, class diagram and ER database diagram (`*.drawio`, with PNG exports) are in the repository root.
+UML use case, class diagram and ER database diagram (`*.drawio`, with PNG exports) are in [`UML_diagrams/`](UML_diagrams/).
 
 ## Setup
 _To be added once the implementation starts._
