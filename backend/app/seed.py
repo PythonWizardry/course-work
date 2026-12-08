@@ -11,11 +11,11 @@ import random
 from decimal import Decimal
 from itertools import product
 
-from pwdlib import PasswordHash
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.core.database import SessionLocal
+from app.core.security import hash_password
 from app.models import (
     AssessmentType,
     Base,
@@ -270,13 +270,13 @@ def seed_grades(
 
 def seed(session: Session) -> None:
     rng = random.Random(42)  # fixed seed: the same demo data on every run
-    hasher = PasswordHash.recommended()  # argon2; slow on purpose, so hash each password once
 
+    # argon2 is slow on purpose, so each password is hashed once and reused per role.
     seed_settings(session)
-    seed_admin(session, hasher.hash(ADMIN_PASSWORD))
+    seed_admin(session, hash_password(ADMIN_PASSWORD))
     subjects = seed_subjects(session)
-    teachers = seed_teachers(session, hasher.hash(TEACHER_PASSWORD))
-    groups = seed_groups_with_students(session, rng, hasher.hash(STUDENT_PASSWORD))
+    teachers = seed_teachers(session, hash_password(TEACHER_PASSWORD))
+    groups = seed_groups_with_students(session, rng, hash_password(STUDENT_PASSWORD))
     seed_schedule(session, groups, subjects, teachers)
     seed_grades(session, rng, groups, subjects, teachers)
 
