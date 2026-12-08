@@ -3,11 +3,15 @@
 from collections.abc import Iterator
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import URL, Engine, create_engine, make_url, text
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.models import Base
+from app.core.database import get_db
+from app.core.security import hash_password
+from app.main import app
+from app.models import Base, User, UserRole
 
 
 def get_test_database_url() -> URL:
@@ -54,3 +58,38 @@ def db_session(engine: Engine) -> Iterator[Session]:
         yield session
         session.close()
         transaction.rollback()
+
+
+@pytest.fixture
+def client(db_session: Session) -> Iterator[TestClient]:
+    """HTTP client for the app; every request uses the test's rolled-back session."""
+
+    def override_get_db() -> Iterator[Session]:
+        yield db_session
+
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
+
+
+TEST_PASSWORD = "test-password"
+
+
+def make_user(
+    session: Session, email: str, role: UserRole = UserRole.STUDENT, is_active: bool = True
+) -> User:
+    """Add a user with TEST_PASSWORD to the test session."""
+    user = User(
+        email=email, password_hash=hash_password(TEST_PASSWORD), role=role, is_active=is_active
+    )
+    session.add(user)
+    session.flush()
+    return user
+
+
+def login(client: TestClient, email: str, password: str = TEST_PASSWORD) -> dict[str, str]:
+    """Log in through the API and return the Authorization header."""
+    response = client.post("/api/v1/auth/login", data={"username": email, "password": password})
+    assert response.status_code == 200, response.text
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}

@@ -5,9 +5,12 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.api.routers import auth
 from app.core.database import get_db
 
 app = FastAPI(title="Student Records System", version="0.1.0")
+
+app.include_router(auth.router, prefix="/api/v1")
 
 
 @app.get("/api/v1/health", tags=["health"])
