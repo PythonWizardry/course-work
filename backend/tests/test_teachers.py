@@ -225,6 +225,109 @@ def test_update_to_email_of_another_account_is_409(client: TestClient, admin_hea
     assert response.status_code == 409
 
 
+def update_body(**overrides: Any) -> dict[str, Any]:
+    """PUT body: the profile fields only, without password / is_active."""
+    return {k: v for k, v in teacher_body().items() if k != "password"} | overrides
+
+
+def try_login(client: TestClient, email: str, password: str) -> int:
+    response = client.post("/api/v1/auth/login", data={"username": email, "password": password})
+    return response.status_code
+
+
+# --- update: is_active and password reset ---
+
+
+def test_inactive_teacher_cannot_log_in(client: TestClient, admin_headers: dict) -> None:
+    teacher = create_teacher(client, admin_headers)
+    assert try_login(client, "ivan@example.edu", PASSWORD) == 200
+
+    response = client.put(
+        f"{URL}/{teacher['id']}", json=update_body(is_active=False), headers=admin_headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["is_active"] is False
+    assert try_login(client, "ivan@example.edu", PASSWORD) == 401
+
+
+def test_deactivating_a_teacher_also_cuts_off_their_existing_token(
+    client: TestClient, admin_headers: dict
+) -> None:
+    teacher = create_teacher(client, admin_headers)
+    teacher_headers = login(client, "ivan@example.edu", PASSWORD)
+    assert client.get("/api/v1/auth/me", headers=teacher_headers).status_code == 200
+
+    client.put(f"{URL}/{teacher['id']}", json=update_body(is_active=False), headers=admin_headers)
+
+    assert client.get("/api/v1/auth/me", headers=teacher_headers).status_code == 401
+
+
+def test_teacher_can_be_reactivated(client: TestClient, admin_headers: dict) -> None:
+    teacher = create_teacher(client, admin_headers)
+    item_url = f"{URL}/{teacher['id']}"
+    client.put(item_url, json=update_body(is_active=False), headers=admin_headers)
+
+    client.put(item_url, json=update_body(is_active=True), headers=admin_headers)
+
+    assert try_login(client, "ivan@example.edu", PASSWORD) == 200
+
+
+def test_update_without_is_active_keeps_the_current_value(
+    client: TestClient, admin_headers: dict
+) -> None:
+    teacher = create_teacher(client, admin_headers)
+    item_url = f"{URL}/{teacher['id']}"
+    client.put(item_url, json=update_body(is_active=False), headers=admin_headers)
+
+    response = client.put(item_url, json=update_body(position="Professor"), headers=admin_headers)
+
+    assert response.json()["is_active"] is False  # still inactive
+    assert response.json()["position"] == "Professor"
+
+
+def test_admin_can_reset_the_password(
+    client: TestClient, admin_headers: dict, db_session: Session
+) -> None:
+    teacher = create_teacher(client, admin_headers)
+    new_password = "brand-new-pass-2"
+
+    response = client.put(
+        f"{URL}/{teacher['id']}", json=update_body(password=new_password), headers=admin_headers
+    )
+
+    assert response.status_code == 200
+    assert "password" not in response.json()
+    assert try_login(client, "ivan@example.edu", new_password) == 200
+    assert try_login(client, "ivan@example.edu", PASSWORD) == 401
+    user = db_session.scalar(select(User).where(User.email == "ivan@example.edu"))
+    assert user is not None
+    assert user.password_hash != new_password  # stored hashed
+
+
+def test_update_without_password_keeps_the_current_password(
+    client: TestClient, admin_headers: dict
+) -> None:
+    teacher = create_teacher(client, admin_headers)
+
+    client.put(
+        f"{URL}/{teacher['id']}", json=update_body(position="Professor"), headers=admin_headers
+    )
+
+    assert try_login(client, "ivan@example.edu", PASSWORD) == 200
+
+
+def test_update_with_too_short_password_is_422(client: TestClient, admin_headers: dict) -> None:
+    teacher = create_teacher(client, admin_headers)
+
+    response = client.put(
+        f"{URL}/{teacher['id']}", json=update_body(password="short"), headers=admin_headers
+    )
+
+    assert response.status_code == 422
+    assert try_login(client, "ivan@example.edu", PASSWORD) == 200  # unchanged
+
+
 def test_update_missing_teacher_is_404(client: TestClient, admin_headers: dict) -> None:
     new_data = {k: v for k, v in teacher_body().items() if k != "password"}
 

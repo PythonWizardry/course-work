@@ -43,6 +43,10 @@ class TeacherService:
         if data.email != teacher.user.email:
             self._ensure_email_is_free(data.email)
             teacher.user.email = data.email
+        if data.is_active is not None:
+            teacher.user.is_active = data.is_active
+        if data.password is not None:
+            teacher.user.password_hash = hash_password(data.password)
         teacher.full_name = data.full_name
         teacher.position = data.position
         teacher.department = data.department
