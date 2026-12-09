@@ -1,20 +1,20 @@
-from typing import Annotated
-
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, status
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
 
-from app.api.routers import auth
-from app.core.database import get_db
+from app.api.deps import DbSession
+from app.api.errors import register_exception_handlers
+from app.api.routers import auth, groups
 
 app = FastAPI(title="Student Records System", version="0.1.0")
 
+register_exception_handlers(app)
 app.include_router(auth.router, prefix="/api/v1")
+app.include_router(groups.router, prefix="/api/v1")
 
 
 @app.get("/api/v1/health", tags=["health"])
-def health(db: Annotated[Session, Depends(get_db)]) -> dict[str, str]:
+def health(db: DbSession) -> dict[str, str]:
     """Check that the API is running and the database answers."""
     try:
         db.execute(text("SELECT 1"))

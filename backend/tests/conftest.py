@@ -93,3 +93,15 @@ def login(client: TestClient, email: str, password: str = TEST_PASSWORD) -> dict
     response = client.post("/api/v1/auth/login", data={"username": email, "password": password})
     assert response.status_code == 200, response.text
     return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+@pytest.fixture
+def admin_headers(client: TestClient, db_session: Session) -> dict[str, str]:
+    make_user(db_session, "admin@example.edu", role=UserRole.ADMIN)
+    return login(client, "admin@example.edu")
+
+
+@pytest.fixture
+def teacher_headers(client: TestClient, db_session: Session) -> dict[str, str]:
+    make_user(db_session, "teacher@example.edu", role=UserRole.TEACHER)
+    return login(client, "teacher@example.edu")

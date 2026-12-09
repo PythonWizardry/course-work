@@ -1,27 +1,51 @@
 """FastAPI dependencies shared by the routers."""
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Annotated
 
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Query, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import decode_access_token
-from app.models import User, UserRole
+from app.models import Group, User, UserRole
 from app.repositories import SqlAlchemyRepository
 from app.services.auth_service import AuthService
+from app.services.group_service import GroupService
 
 # Reads "Authorization: Bearer <token>"; tokenUrl tells Swagger UI where to log in.
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
-DbSession = Annotated[Session, Depends(get_db)]
+# scope="function": get_db commits right after the route returns, BEFORE the response
+# is sent, so a failed commit becomes an error response instead of a false "200 OK".
+DbSession = Annotated[Session, Depends(get_db, scope="function")]
+
+
+@dataclass
+class PageParams:
+    limit: int
+    offset: int
+
+
+def get_page_params(
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> PageParams:
+    return PageParams(limit=limit, offset=offset)
+
+
+Pagination = Annotated[PageParams, Depends(get_page_params)]
 
 
 def get_auth_service(db: DbSession) -> AuthService:
     return AuthService(SqlAlchemyRepository(db, User))
+
+
+def get_group_service(db: DbSession) -> GroupService:
+    return GroupService(SqlAlchemyRepository(db, Group))
 
 
 def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db: DbSession) -> User:
