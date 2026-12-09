@@ -1,7 +1,7 @@
 import builtins
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import Base
@@ -18,10 +18,20 @@ class SqlAlchemyRepository[T: Base](IRepository[T]):
     def get(self, id: int) -> T | None:
         return self.session.get(self.model, id)
 
-    def list(self, **filters: Any) -> builtins.list[T]:
-        # Ordered by primary key, so results are stable between calls.
-        query = select(self.model).filter_by(**filters).order_by(*self.model.__mapper__.primary_key)
+    def list(self, limit: int | None = None, offset: int = 0, **filters: Any) -> builtins.list[T]:
+        # Ordered by primary key, so pages are stable between calls.
+        query = (
+            select(self.model)
+            .filter_by(**filters)
+            .order_by(*self.model.__mapper__.primary_key)
+            .limit(limit)
+            .offset(offset)
+        )
         return builtins.list(self.session.scalars(query))
+
+    def count(self, **filters: Any) -> int:
+        query = select(func.count()).select_from(self.model).filter_by(**filters)
+        return self.session.scalar(query) or 0
 
     def add(self, entity: T) -> T:
         self.session.add(entity)
@@ -29,3 +39,8 @@ class SqlAlchemyRepository[T: Base](IRepository[T]):
         # committing is the job of the request-scoped session (get_db).
         self.session.flush()
         return entity
+
+    def delete(self, entity: T) -> None:
+        self.session.delete(entity)
+        # flush now, so a foreign-key violation surfaces here and not later at commit.
+        self.session.flush()

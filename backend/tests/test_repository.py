@@ -71,6 +71,42 @@ def test_list_with_no_match_returns_empty_list(groups: SqlAlchemyRepository[Grou
     assert groups.list(year_of_study=6) == []
 
 
+def test_list_with_limit_and_offset_returns_one_page(
+    groups: SqlAlchemyRepository[Group],
+) -> None:
+    added = [groups.add(make_group(f"G-{i}", 1)) for i in range(5)]
+
+    assert groups.list(limit=2, offset=0) == added[0:2]
+    assert groups.list(limit=2, offset=2) == added[2:4]
+    assert groups.list(limit=2, offset=4) == added[4:5]
+
+
+def test_list_combines_filters_and_paging(groups: SqlAlchemyRepository[Group]) -> None:
+    groups.add(make_group("A-1", 1))
+    second_years = [groups.add(make_group(f"B-{i}", 2)) for i in range(3)]
+
+    assert groups.list(limit=2, offset=1, year_of_study=2) == second_years[1:3]
+
+
+def test_count_with_and_without_filters(groups: SqlAlchemyRepository[Group]) -> None:
+    groups.add(make_group("A-1", 1))
+    groups.add(make_group("B-1", 2))
+    groups.add(make_group("B-2", 2))
+
+    assert groups.count() == 3
+    assert groups.count(year_of_study=2) == 2
+    assert groups.count(year_of_study=6) == 0
+
+
+def test_delete_removes_entity(groups: SqlAlchemyRepository[Group]) -> None:
+    group = groups.add(make_group("KN-11", 1))
+
+    groups.delete(group)
+
+    assert groups.get(group.id) is None
+    assert groups.count() == 0
+
+
 def test_add_does_not_commit(db_session: Session) -> None:
     subjects = SqlAlchemyRepository(db_session, Subject)
     subject = subjects.add(Subject(name="Databases", ects_credits=Decimal("5.0")))

@@ -117,7 +117,7 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="c35" parent="1" style="shape=folder;fontStyle=1;spacingTop=10;tabWidth=216;tabHeight=24;tabPosition=left;html=1;whiteSpace=wrap;verticalAlign=top;align=left;spacingLeft=12;fontSize=13;fillColor=#F5EEF8;strokeColor=#8E44AD;strokeWidth=1.5;" value="State Pattern (Behavioural)" vertex="1">
-          <mxGeometry height="480" width="920" x="40" y="760" as="geometry" />
+          <mxGeometry height="495" width="920" x="40" y="760" as="geometry" />
         </mxCell>
         <mxCell id="c36" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;fontFamily=Helvetica;html=1;rounded=0;strokeWidth=1.5;fillColor=#E8DAEF;strokeColor=#6C3483;" value="&lt;p style=&quot;margin:0;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;abstract&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;&lt;i&gt;GradeState&lt;/i&gt;&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0;margin-left:6px;&quot;&gt;+ record(ctx: Grade, score: int, threshold: int): void&lt;br&gt;+ is_debt(): bool&lt;/p&gt;" vertex="1">
           <mxGeometry height="101" width="400" x="300" y="810" as="geometry" />
@@ -153,19 +153,19 @@
           <mxGeometry height="76" width="440" x="60" y="1070" as="geometry" />
         </mxCell>
         <mxCell id="c47" parent="1" style="shape=folder;fontStyle=1;spacingTop=10;tabWidth=200;tabHeight=24;tabPosition=left;html=1;whiteSpace=wrap;verticalAlign=top;align=left;spacingLeft=12;fontSize=13;fillColor=#F4F6F7;strokeColor=#99A3A4;strokeWidth=1.5;" value="Services &amp;amp; Repositories" vertex="1">
-          <mxGeometry height="480" width="460" x="1000" y="760" as="geometry" />
+          <mxGeometry height="495" width="460" x="1000" y="760" as="geometry" />
         </mxCell>
-        <mxCell id="c48" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;fontFamily=Helvetica;html=1;rounded=0;strokeWidth=1.5;fillColor=#F8F9FA;strokeColor=#566573;" value="&lt;p style=&quot;margin:0;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;&lt;i&gt;IRepository[T]&lt;/i&gt;&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0;margin-left:6px;&quot;&gt;+ get(id: int): T | None&lt;br&gt;+ list(**filters): list[T]&lt;br&gt;+ add(entity: T): T&lt;/p&gt;" vertex="1">
-          <mxGeometry height="116" width="420" x="1020" y="810" as="geometry" />
+        <mxCell id="c48" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;fontFamily=Helvetica;html=1;rounded=0;strokeWidth=1.5;fillColor=#F8F9FA;strokeColor=#566573;" value="&lt;p style=&quot;margin:0;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;&lt;i&gt;IRepository[T]&lt;/i&gt;&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0;margin-left:6px;&quot;&gt;+ get(id: int): T | None&lt;br&gt;+ list(limit, offset, **filters): list[T]&lt;br&gt;+ count(**filters): int&lt;br&gt;+ add(entity: T): T&lt;br&gt;+ delete(entity: T): None&lt;/p&gt;" vertex="1">
+          <mxGeometry height="146" width="420" x="1020" y="810" as="geometry" />
         </mxCell>
-        <mxCell id="c49" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;fontFamily=Helvetica;html=1;rounded=0;strokeWidth=1.5;fillColor=#F8F9FA;strokeColor=#566573;" value="&lt;p style=&quot;margin:0;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;SqlAlchemyRepository[T]&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0;margin-left:6px;&quot;&gt;- session: Session&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0;margin-left:6px;&quot;&gt;+ get / list / add&lt;/p&gt;" vertex="1">
-          <mxGeometry height="71" width="420" x="1020" y="950" as="geometry" />
+        <mxCell id="c49" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;fontFamily=Helvetica;html=1;rounded=0;strokeWidth=1.5;fillColor=#F8F9FA;strokeColor=#566573;" value="&lt;p style=&quot;margin:0;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;SqlAlchemyRepository[T]&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0;margin-left:6px;&quot;&gt;- session: Session&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0;margin-left:6px;&quot;&gt;+ get / list / count / add / delete&lt;/p&gt;" vertex="1">
+          <mxGeometry height="71" width="420" x="1020" y="980" as="geometry" />
         </mxCell>
         <mxCell id="c50" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;fontFamily=Helvetica;html=1;rounded=0;strokeWidth=1.5;fillColor=#F8F9FA;strokeColor=#566573;" value="&lt;p style=&quot;margin:0;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ScheduleService&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0;margin-left:6px;&quot;&gt;- slots: IRepository[ScheduleSlot]&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0;margin-left:6px;&quot;&gt;+ add_slot(data): ScheduleSlot  // checks conflicts&lt;/p&gt;" vertex="1">
-          <mxGeometry height="71" width="420" x="1020" y="1045" as="geometry" />
+          <mxGeometry height="71" width="420" x="1020" y="1070" as="geometry" />
         </mxCell>
         <mxCell id="c51" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;fontFamily=Helvetica;html=1;rounded=0;strokeWidth=1.5;fillColor=#F8F9FA;strokeColor=#566573;" value="&lt;p style=&quot;margin:0;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;SettingsService&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0;margin-left:6px;&quot;&gt;- settings: IRepository[SystemSetting]&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0;margin-left:6px;&quot;&gt;+ average_strategy(): IAverageStrategy&lt;br&gt;+ pass_threshold(): int&lt;/p&gt;" vertex="1">
-          <mxGeometry height="86" width="420" x="1020" y="1135" as="geometry" />
+          <mxGeometry height="86" width="420" x="1020" y="1155" as="geometry" />
         </mxCell>
         <mxCell id="c52" edge="1" parent="1" source="c49" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;strokeColor=#333333;strokeWidth=1.2;fontSize=10;endArrow=block;endFill=0;dashed=1;endSize=12;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="c48" value="">
           <mxGeometry relative="1" as="geometry" />
@@ -174,7 +174,7 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="c54" parent="1" style="shape=folder;fontStyle=1;spacingTop=10;tabWidth=240;tabHeight=24;tabPosition=left;html=1;whiteSpace=wrap;verticalAlign=top;align=left;spacingLeft=12;fontSize=13;fillColor=#EBF5FB;strokeColor=#2980B9;strokeWidth=1.5;" value="Strategy Pattern (Behavioural)" vertex="1">
-          <mxGeometry height="480" width="1000" x="1500" y="760" as="geometry" />
+          <mxGeometry height="495" width="1000" x="1500" y="760" as="geometry" />
         </mxCell>
         <mxCell id="c55" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;fontFamily=Helvetica;html=1;rounded=0;strokeWidth=1.5;fillColor=#D6EAF8;strokeColor=#1F618D;" value="&lt;p style=&quot;margin:0;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;&lt;i&gt;IAverageStrategy&lt;/i&gt;&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0;margin-left:6px;&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0;margin-left:6px;&quot;&gt;+ calculate(grades: list[Grade]): Decimal&lt;/p&gt;" vertex="1">
           <mxGeometry height="86" width="380" x="1810" y="810" as="geometry" />
@@ -203,7 +203,7 @@
         <mxCell id="c63" edge="1" parent="1" source="c51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;strokeColor=#333333;strokeWidth=1.2;fontSize=10;endArrow=open;dashed=1;endSize=10;strokeColor=#555555;" target="c55" value="selects">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1480" y="1178" />
+              <mxPoint x="1480" y="1198" />
               <mxPoint x="1480" y="853" />
             </Array>
           </mxGeometry>

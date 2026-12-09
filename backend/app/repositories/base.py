@@ -12,9 +12,20 @@ class IRepository[T](ABC):
 
     # `builtins.list`, because inside the class `list` is the method below.
     @abstractmethod
-    def list(self, **filters: Any) -> builtins.list[T]:
-        """Return entities whose attributes equal the given values, e.g. list(group_id=3)."""
+    def list(self, limit: int | None = None, offset: int = 0, **filters: Any) -> builtins.list[T]:
+        """Return entities whose attributes equal the given values, e.g. list(group_id=3).
+
+        `limit` / `offset` select one page; limit=None means all.
+        """
+
+    @abstractmethod
+    def count(self, **filters: Any) -> int:
+        """Number of entities matching the filters (the total for pagination)."""
 
     @abstractmethod
     def add(self, entity: T) -> T:
         """Stage a new entity and return it with its id assigned. Does not commit."""
+
+    @abstractmethod
+    def delete(self, entity: T) -> None:
+        """Stage deleting the entity. Does not commit."""
