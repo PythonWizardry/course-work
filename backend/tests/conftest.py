@@ -4,14 +4,29 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
+from pwdlib import PasswordHash
+from pwdlib.hashers.argon2 import Argon2Hasher
 from sqlalchemy import URL, Engine, create_engine, make_url, text
 from sqlalchemy.orm import Session
 
+from app.core import security
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.security import hash_password
 from app.main import app
 from app.models import Base, User, UserRole
+
+
+@pytest.fixture(scope="session", autouse=True)
+def fast_password_hashing() -> Iterator[None]:
+    """Same argon2 algorithm, but with cheap parameters: tests hash/verify hundreds of times.
+
+    Production keeps pwdlib's recommended (slow, memory-hard) settings.
+    """
+    cheap = PasswordHash((Argon2Hasher(time_cost=1, memory_cost=1024, parallelism=1),))
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(security, "_password_hash", cheap)
+        yield
 
 
 def get_test_database_url() -> URL:

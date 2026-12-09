@@ -11,10 +11,11 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import decode_access_token
-from app.models import Group, Subject, Teacher, User, UserRole
+from app.models import Group, Student, Subject, Teacher, User, UserRole
 from app.repositories import SqlAlchemyRepository
 from app.services.auth_service import AuthService
 from app.services.group_service import GroupService
+from app.services.student_service import StudentService
 from app.services.subject_service import SubjectService
 from app.services.teacher_service import TeacherService
 
@@ -56,6 +57,14 @@ def get_subject_service(db: DbSession) -> SubjectService:
 
 def get_teacher_service(db: DbSession) -> TeacherService:
     return TeacherService(SqlAlchemyRepository(db, Teacher), SqlAlchemyRepository(db, User))
+
+
+def get_student_service(db: DbSession) -> StudentService:
+    return StudentService(
+        SqlAlchemyRepository(db, Student),
+        SqlAlchemyRepository(db, User),
+        SqlAlchemyRepository(db, Group),
+    )
 
 
 def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db: DbSession) -> User:

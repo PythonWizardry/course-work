@@ -23,8 +23,9 @@ class Student(Base):
     average_grade: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
     debts_count: Mapped[int] = mapped_column(SmallInteger, default=0, server_default="0")
 
-    user: Mapped["User"] = relationship()
-    group: Mapped["Group"] = relationship(back_populates="students")
+    # lazy="joined": loaded in the same query, so listing students doesn't run extra queries.
+    user: Mapped["User"] = relationship(lazy="joined")
+    group: Mapped["Group"] = relationship(back_populates="students", lazy="joined")
 
     def has_debts(self) -> bool:
         # debts_count is None until the row is inserted (column defaults apply on INSERT).

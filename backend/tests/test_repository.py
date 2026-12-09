@@ -88,6 +88,29 @@ def test_list_combines_filters_and_paging(groups: SqlAlchemyRepository[Group]) -
     assert groups.list(limit=2, offset=1, year_of_study=2) == second_years[1:3]
 
 
+def test_list_with_a_list_value_matches_any_of_them(groups: SqlAlchemyRepository[Group]) -> None:
+    first = groups.add(make_group("A-1", 1))
+    groups.add(make_group("B-1", 2))
+    third = groups.add(make_group("C-1", 3))
+
+    assert groups.list(year_of_study=[1, 3]) == [first, third]
+
+
+def test_list_with_an_empty_list_matches_nothing(groups: SqlAlchemyRepository[Group]) -> None:
+    groups.add(make_group("A-1", 1))
+
+    assert groups.list(year_of_study=[]) == []
+    assert groups.count(year_of_study=[]) == 0
+
+
+def test_count_supports_list_values(groups: SqlAlchemyRepository[Group]) -> None:
+    groups.add(make_group("A-1", 1))
+    groups.add(make_group("B-1", 2))
+    groups.add(make_group("C-1", 3))
+
+    assert groups.count(year_of_study=[1, 2]) == 2
+
+
 def test_count_with_and_without_filters(groups: SqlAlchemyRepository[Group]) -> None:
     groups.add(make_group("A-1", 1))
     groups.add(make_group("B-1", 2))

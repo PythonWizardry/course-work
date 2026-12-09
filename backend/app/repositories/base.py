@@ -15,6 +15,7 @@ class IRepository[T](ABC):
     def list(self, limit: int | None = None, offset: int = 0, **filters: Any) -> builtins.list[T]:
         """Return entities whose attributes equal the given values, e.g. list(group_id=3).
 
+        A list/tuple/set value means "any of these": list(group_id=[1, 2]).
         `limit` / `offset` select one page; limit=None means all.
         """
 

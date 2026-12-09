@@ -2,7 +2,8 @@ from app.core.security import hash_password
 from app.models import Teacher, User, UserRole
 from app.repositories import IRepository
 from app.schemas.teacher import TeacherCreate, TeacherUpdate
-from app.services.exceptions import ConflictError, NotFoundError
+from app.services.accounts import ensure_email_is_free, update_account
+from app.services.exceptions import NotFoundError
 
 
 class TeacherService:
@@ -23,7 +24,7 @@ class TeacherService:
         return teacher
 
     def create(self, data: TeacherCreate) -> Teacher:
-        self._ensure_email_is_free(data.email)
+        ensure_email_is_free(self.users, data.email)
         user = User(
             email=data.email,
             password_hash=hash_password(data.password),
@@ -40,13 +41,13 @@ class TeacherService:
 
     def update(self, teacher_id: int, data: TeacherUpdate) -> Teacher:
         teacher = self.get(teacher_id)
-        if data.email != teacher.user.email:
-            self._ensure_email_is_free(data.email)
-            teacher.user.email = data.email
-        if data.is_active is not None:
-            teacher.user.is_active = data.is_active
-        if data.password is not None:
-            teacher.user.password_hash = hash_password(data.password)
+        update_account(
+            self.users,
+            teacher.user,
+            email=data.email,
+            is_active=data.is_active,
+            password=data.password,
+        )
         teacher.full_name = data.full_name
         teacher.position = data.position
         teacher.department = data.department
@@ -59,7 +60,3 @@ class TeacherService:
         # IntegrityError (-> 409) and the user is left untouched.
         self.teachers.delete(teacher)
         self.users.delete(user)
-
-    def _ensure_email_is_free(self, email: str) -> None:
-        if self.users.count(email=email):
-            raise ConflictError(f"Email '{email}' is already used by another account")
