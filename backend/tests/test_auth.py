@@ -30,6 +30,16 @@ def test_login_returns_token_for_the_user(client: TestClient, db_session: Sessio
     assert decode_access_token(body["access_token"]) == user.id
 
 
+def test_login_ignores_email_case(client: TestClient, db_session: Session) -> None:
+    make_user(db_session, "student@example.edu")
+
+    response = client.post(
+        LOGIN_URL, data={"username": " Student@Example.EDU ", "password": TEST_PASSWORD}
+    )
+
+    assert response.status_code == 200
+
+
 @pytest.mark.parametrize(
     ("email", "password"),
     [

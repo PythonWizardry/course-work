@@ -12,7 +12,8 @@ class AuthService:
 
         All failures look the same to the caller, so the API doesn't reveal which emails exist.
         """
-        found = self.users.list(email=email)
+        # Emails are stored lowercase, so "Ann@X.edu" can log in as "ann@x.edu".
+        found = self.users.list(email=email.strip().lower())
         if not found:
             return None
         user = found[0]

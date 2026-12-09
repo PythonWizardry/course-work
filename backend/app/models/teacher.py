@@ -18,4 +18,6 @@ class Teacher(Base):
     position: Mapped[str] = mapped_column(String(100))
     department: Mapped[str] = mapped_column(String(150))
 
-    user: Mapped["User"] = relationship()
+    # lazy="joined": the user is loaded in the same query, so listing teachers
+    # doesn't run one extra query per teacher.
+    user: Mapped["User"] = relationship(lazy="joined")
