@@ -1,10 +1,18 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 
-from app.api.deps import Pagination, get_current_user, get_group_service, require_role
+from app.api.deps import (
+    Gradebook,
+    Pagination,
+    get_current_user,
+    get_group_service,
+    require_role,
+    require_staff,
+)
 from app.models import UserRole
 from app.schemas.common import Page
+from app.schemas.grade import GradebookRowRead
 from app.schemas.group import GroupIn, GroupRead
 from app.services.group_service import GroupService
 
@@ -29,6 +37,16 @@ def list_groups(service: Service, page: Pagination) -> Page[GroupRead]:
 @router.get("/{group_id}")
 def get_group(group_id: int, service: Service) -> GroupRead:
     return GroupRead.model_validate(service.get(group_id))
+
+
+@router.get("/{group_id}/gradebook", dependencies=[Depends(require_staff)])
+def get_group_gradebook(
+    group_id: int, subject_id: Annotated[int, Query()], gradebook: Gradebook
+) -> list[GradebookRowRead]:
+    """Every grade row of the group's students for one subject (all semesters)."""
+    return [
+        GradebookRowRead.from_grade(g) for g in gradebook.get_group_gradebook(group_id, subject_id)
+    ]
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, dependencies=admin_only)

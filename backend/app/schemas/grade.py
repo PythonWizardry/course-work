@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field
 
 from app.models import AssessmentType, Grade, GradeStatus
+from app.schemas.common import JsonDecimal
 
 
 class GradebookOpen(BaseModel):
@@ -33,8 +34,12 @@ class GradeRead(BaseModel):
 
     @classmethod
     def from_grade(cls, grade: Grade) -> "GradeRead":
+        return cls(**cls._fields(grade))
+
+    @staticmethod
+    def _fields(grade: Grade) -> dict[str, object]:
         # Built by hand: `is_debt` is a method on Grade, so from_attributes can't read it.
-        return cls(
+        return dict(
             id=grade.id,
             student_id=grade.student_id,
             subject_id=grade.subject_id,
@@ -45,4 +50,44 @@ class GradeRead(BaseModel):
             attempt=grade.attempt,
             status=grade.status,
             is_debt=grade.is_debt(),
+        )
+
+
+class StudentGradeRead(GradeRead):
+    """A grade as the student sees it: with the subject and teacher names."""
+
+    subject_name: str
+    ects_credits: JsonDecimal
+    teacher_name: str
+
+    @classmethod
+    def from_grade(cls, grade: Grade) -> "StudentGradeRead":
+        return cls(
+            **cls._fields(grade),
+            subject_name=grade.subject.name,
+            ects_credits=grade.subject.ects_credits,
+            teacher_name=grade.teacher.full_name,
+        )
+
+
+class StudentGradesRead(BaseModel):
+    """GET /students/me/grades: the denormalized average and debt count, and every grade."""
+
+    average_grade: JsonDecimal | None
+    debts_count: int
+    grades: list[StudentGradeRead]
+
+
+class GradebookRowRead(GradeRead):
+    """A grade as the teacher sees it in a group gradebook: with the student's name."""
+
+    student_name: str
+    record_book_no: str
+
+    @classmethod
+    def from_grade(cls, grade: Grade) -> "GradebookRowRead":
+        return cls(
+            **cls._fields(grade),
+            student_name=grade.student.full_name,
+            record_book_no=grade.student.record_book_no,
         )

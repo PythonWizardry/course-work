@@ -10,6 +10,7 @@ from app.api.routers import (
     grades,
     groups,
     settings,
+    student_me,
     students,
     subjects,
     teachers,
@@ -22,6 +23,8 @@ app.include_router(auth.router, prefix="/api/v1")
 app.include_router(groups.router, prefix="/api/v1")
 app.include_router(subjects.router, prefix="/api/v1")
 app.include_router(teachers.router, prefix="/api/v1")
+# Before students.router, so "/students/me/..." is never read as "/students/{student_id}".
+app.include_router(student_me.router, prefix="/api/v1")
 app.include_router(students.router, prefix="/api/v1")
 app.include_router(settings.router, prefix="/api/v1")
 app.include_router(gradebooks.router, prefix="/api/v1")

@@ -131,3 +131,19 @@ def get_current_teacher(
 
 
 CurrentTeacher = Annotated[Teacher, Depends(get_current_teacher)]
+
+
+def get_current_student(
+    user: Annotated[User, Depends(require_role(UserRole.STUDENT))], db: DbSession
+) -> Student:
+    """The student profile of the logged-in student; 403 for any other role."""
+    students = SqlAlchemyRepository(db, Student).list(user_id=user.id)
+    if not students:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="This account has no student profile")
+    return students[0]
+
+
+CurrentStudent = Annotated[Student, Depends(get_current_student)]
+
+# Teachers and the dean's office; students are not allowed.
+require_staff = require_role(UserRole.ADMIN, UserRole.TEACHER)
