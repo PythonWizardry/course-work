@@ -2,8 +2,8 @@
 
 Run from `backend/`:  uv run python -m app.seed [--reset]
 
-Note: students.average_grade / debts_count are left empty here. They are maintained by the
-grade observers (Phase 5); then the seed will record grades through GradebookFacade.
+Grades are not inserted directly: the seed opens gradebooks and records scores through
+GradebookFacade, so grade states, students.average_grade and debts_count come from the real code.
 """
 
 import argparse
@@ -16,11 +16,10 @@ from sqlalchemy.orm import Session
 
 from app.core.database import SessionLocal
 from app.core.security import hash_password
+from app.facades.gradebook import create_gradebook_facade
 from app.models import (
     AssessmentType,
     Base,
-    Grade,
-    GradeStatus,
     Group,
     ScheduleSlot,
     Student,
@@ -211,19 +210,19 @@ def seed_schedule(
                 )
 
 
-def random_result(rng: random.Random, finished: bool) -> tuple[GradeStatus, int | None, int]:
-    """A (status, score, attempt) that follows the grade state transitions."""
+def random_scores(rng: random.Random, finished: bool) -> list[int]:
+    """The scores a student gets for one subject, in order. Empty = not graded yet."""
     if not finished and rng.random() < 0.25:
-        return GradeStatus.NOT_GRADED, None, 1
+        return []
     roll = rng.random()
     if roll < 0.75:  # passed on the first attempt
-        return GradeStatus.PASSED, rng.randint(PASS_THRESHOLD, 100), 1
-    if roll < 0.85:  # failed, retake not taken yet
-        return GradeStatus.DEBT, rng.randint(25, PASS_THRESHOLD - 1), 1
+        return [rng.randint(PASS_THRESHOLD, 100)]
+    if roll < 0.85:  # failed, retake not taken yet -> debt
+        return [rng.randint(25, PASS_THRESHOLD - 1)]
     if roll < 0.95:  # failed, then passed the retake with the teacher
-        return GradeStatus.PASSED, rng.randint(PASS_THRESHOLD, 80), 2
-    # failed the retake too: goes to a commission
-    return GradeStatus.COMMISSION, rng.randint(30, PASS_THRESHOLD - 1), 2
+        return [rng.randint(25, PASS_THRESHOLD - 1), rng.randint(PASS_THRESHOLD, 80)]
+    # failed the retake too -> commission
+    return [rng.randint(25, PASS_THRESHOLD - 1), rng.randint(30, PASS_THRESHOLD - 1)]
 
 
 def seed_grades(
@@ -234,29 +233,19 @@ def seed_grades(
     teachers: dict[str, Teacher],
 ) -> None:
     """Current (autumn) semester is in progress; the previous one is finished."""
+    facade = create_gradebook_facade(session)
     for group_name, items in CURRICULUM.items():
         group = groups[group_name]
         current = 2 * group.year_of_study - 1
         semesters = [(current - 1, True), (current, False)] if current > 1 else [(current, False)]
         for semester, finished in semesters:
-            for student in group.students:
-                for subject_name, teacher_login in items:
-                    subject = subjects[subject_name]
-                    status, score, attempt = random_result(rng, finished)
-                    session.add(
-                        Grade(
-                            student=student,
-                            subject=subject,
-                            teacher=teachers[teacher_login],
-                            type=AssessmentType.EXAM
-                            if subject.ects_credits >= 5
-                            else AssessmentType.CREDIT,
-                            semester=semester,
-                            score=score,
-                            attempt=attempt,
-                            status=status,
-                        )
-                    )
+            for subject_name, teacher_login in items:
+                subject, teacher = subjects[subject_name], teachers[teacher_login]
+                kind = AssessmentType.EXAM if subject.ects_credits >= 5 else AssessmentType.CREDIT
+                sheet = facade.open_gradebook(group.id, subject.id, teacher.id, semester, kind)
+                for grade in sheet:
+                    for score in random_scores(rng, finished):
+                        facade.record_grade(grade.id, teacher.id, score)
 
 
 def seed(session: Session) -> None:
@@ -269,6 +258,7 @@ def seed(session: Session) -> None:
     teachers = seed_teachers(session, hash_password(TEACHER_PASSWORD))
     groups = seed_groups_with_students(session, rng, hash_password(STUDENT_PASSWORD))
     seed_schedule(session, groups, subjects, teachers)
+    session.flush()  # the facade works with ids
     seed_grades(session, rng, groups, subjects, teachers)
 
 

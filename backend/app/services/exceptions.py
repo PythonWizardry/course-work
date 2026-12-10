@@ -10,5 +10,9 @@ class NotFoundError(ServiceError):
         super().__init__(f"{entity} with id {id} not found")
 
 
+class ForbiddenError(ServiceError):
+    """The user is logged in with the right role but may not do this to this record."""
+
+
 class ConflictError(ServiceError):
     """The request conflicts with existing data, e.g. a duplicate name."""

@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import decode_access_token
+from app.facades.gradebook import GradebookFacade, create_gradebook_facade
 from app.models import Group, Student, Subject, SystemSetting, Teacher, User, UserRole
 from app.repositories import SqlAlchemyRepository
 from app.services.auth_service import AuthService
@@ -72,6 +73,13 @@ def get_student_service(db: DbSession) -> StudentService:
     )
 
 
+def get_gradebook_facade(db: DbSession) -> GradebookFacade:
+    return create_gradebook_facade(db)
+
+
+Gradebook = Annotated[GradebookFacade, Depends(get_gradebook_facade)]
+
+
 def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db: DbSession) -> User:
     """The user the token belongs to; 401 if the token is invalid or the user can't log in."""
     credentials_error = HTTPException(
@@ -110,3 +118,16 @@ def require_role(*roles: UserRole) -> Callable[[User], User]:
 # `require_admin` (router-level check) and `AdminUser` (the admin as a parameter) together.
 require_admin = require_role(UserRole.ADMIN)
 AdminUser = Annotated[User, Depends(require_admin)]
+
+
+def get_current_teacher(
+    user: Annotated[User, Depends(require_role(UserRole.TEACHER))], db: DbSession
+) -> Teacher:
+    """The teacher profile of the logged-in teacher; 403 for any other role."""
+    teachers = SqlAlchemyRepository(db, Teacher).list(user_id=user.id)
+    if not teachers:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="This account has no teacher profile")
+    return teachers[0]
+
+
+CurrentTeacher = Annotated[Teacher, Depends(get_current_teacher)]

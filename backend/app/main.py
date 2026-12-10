@@ -4,7 +4,16 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.deps import DbSession
 from app.api.errors import register_exception_handlers
-from app.api.routers import auth, groups, settings, students, subjects, teachers
+from app.api.routers import (
+    auth,
+    gradebooks,
+    grades,
+    groups,
+    settings,
+    students,
+    subjects,
+    teachers,
+)
 
 app = FastAPI(title="Student Records System", version="0.1.0")
 
@@ -15,6 +24,8 @@ app.include_router(subjects.router, prefix="/api/v1")
 app.include_router(teachers.router, prefix="/api/v1")
 app.include_router(students.router, prefix="/api/v1")
 app.include_router(settings.router, prefix="/api/v1")
+app.include_router(gradebooks.router, prefix="/api/v1")
+app.include_router(grades.router, prefix="/api/v1")
 
 
 @app.get("/api/v1/health", tags=["health"])

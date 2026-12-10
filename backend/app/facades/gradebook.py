@@ -18,7 +18,7 @@ from app.models import (
     Teacher,
 )
 from app.repositories import IRepository, SqlAlchemyRepository
-from app.services.exceptions import ConflictError, NotFoundError
+from app.services.exceptions import ConflictError, ForbiddenError, NotFoundError
 from app.services.settings_service import SettingsService
 
 
@@ -99,13 +99,17 @@ class GradebookFacade:
         return self.grades.list(subject_id=subject_id, semester=semester, student_id=student_ids)
 
     def record_grade(self, grade_id: int, teacher_id: int, score: int) -> Grade:
-        """First grading or retake of an existing row; then the observers update the student."""
+        """First grading or retake of an existing row; then the observers update the student.
+
+        Only the teacher the gradebook was opened for may record in it.
+        """
         grade = _require(self.grades, "Grade", grade_id)
+        if grade.teacher_id != teacher_id:
+            raise ForbiddenError("This grade is assigned to another teacher")
         try:
             grade.record(score, self.settings.pass_threshold())
         except GradeAlreadyPassedError as error:
             raise ConflictError(str(error)) from error
-        grade.teacher_id = teacher_id  # the row holds the current state, so the latest teacher
         self.publisher.notify(
             GradeRecorded(student_id=grade.student_id, subject_id=grade.subject_id, score=score)
         )

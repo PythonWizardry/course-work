@@ -17,7 +17,7 @@ from app.models import (
     Teacher,
     UserRole,
 )
-from app.services.exceptions import ConflictError, NotFoundError
+from app.services.exceptions import ConflictError, ForbiddenError, NotFoundError
 from tests.conftest import make_user
 
 EXAM = AssessmentType.EXAM
@@ -195,24 +195,38 @@ def test_failed_retake_goes_to_commission_and_stays_a_debt(world: World) -> None
     assert world.students[0].debts_count == 1
 
 
-def test_record_sets_the_recording_teacher(world: World) -> None:
+def test_only_the_assigned_teacher_can_record(world: World) -> None:
+    grade = world.row_of(world.open(), world.students[0])
+
+    with pytest.raises(ForbiddenError):
+        world.facade.record_grade(grade.id, world.other_teacher.id, 80)
+
+    assert grade.status == GradeStatus.NOT_GRADED
+    assert grade.score is None
+    assert world.students[0].average_grade is None  # no observer ran
+
+
+def test_another_teacher_cannot_retake_and_the_teacher_never_changes(world: World) -> None:
     grade_id = world.row_of(world.open(), world.students[0]).id
-    world.facade.record_grade(grade_id, world.teacher.id, 40)
+    grade = world.facade.record_grade(grade_id, world.teacher.id, 40)
 
-    grade = world.facade.record_grade(grade_id, world.other_teacher.id, 70)
+    with pytest.raises(ForbiddenError):
+        world.facade.record_grade(grade_id, world.other_teacher.id, 70)
 
-    assert grade.teacher_id == world.other_teacher.id
+    assert grade.status == GradeStatus.DEBT
+    assert grade.teacher_id == world.teacher.id
+    world.facade.record_grade(grade_id, world.teacher.id, 70)  # the assigned one still can
+    assert grade.teacher_id == world.teacher.id
 
 
 def test_record_on_a_passed_grade_is_a_conflict_and_changes_nothing(world: World) -> None:
     grade_id = world.row_of(world.open(), world.students[0]).id
-    grade = world.facade.record_grade(grade_id, world.other_teacher.id, 80)
+    grade = world.facade.record_grade(grade_id, world.teacher.id, 80)
 
     with pytest.raises(ConflictError):
         world.facade.record_grade(grade_id, world.teacher.id, 100)
 
     assert grade.score == 80
-    assert grade.teacher_id == world.other_teacher.id
 
 
 def test_record_unknown_grade_is_not_found(world: World) -> None:
