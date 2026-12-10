@@ -1,0 +1,143 @@
+"""Facade pattern: one simple entry point for everything that happens in a gradebook."""
+
+from dataclasses import dataclass
+
+from sqlalchemy.orm import Session
+
+from app.domain.events import GradeEventPublisher, GradeRecorded
+from app.domain.grade_states import GradeAlreadyPassedError
+from app.domain.observers import AverageRecalcObserver, DebtCounterObserver
+from app.models import (
+    AssessmentType,
+    Grade,
+    GradeStatus,
+    Group,
+    Student,
+    Subject,
+    SystemSetting,
+    Teacher,
+)
+from app.repositories import IRepository, SqlAlchemyRepository
+from app.services.exceptions import ConflictError, NotFoundError
+from app.services.settings_service import SettingsService
+
+
+@dataclass
+class StudentSummary:
+    """A student with all their grades and the ones that are academic debts.
+
+    `average_grade` and `debts_count` are the denormalized values on `student`.
+    """
+
+    student: Student
+    grades: list[Grade]
+    debts: list[Grade]
+
+
+def _require[T](repository: IRepository[T], entity: str, id: int) -> T:
+    found = repository.get(id)
+    if found is None:
+        raise NotFoundError(entity, id)
+    return found
+
+
+class GradebookFacade:
+    """Facade: hides repositories, settings, the Grade state machine and the observers."""
+
+    def __init__(
+        self,
+        grades: IRepository[Grade],
+        students: IRepository[Student],
+        subjects: IRepository[Subject],
+        groups: IRepository[Group],
+        teachers: IRepository[Teacher],
+        publisher: GradeEventPublisher,
+        settings: SettingsService,
+    ) -> None:
+        self.grades = grades
+        self.students = students
+        self.subjects = subjects
+        self.groups = groups
+        self.teachers = teachers
+        self.publisher = publisher
+        self.settings = settings
+
+    def open_gradebook(
+        self,
+        group_id: int,
+        subject_id: int,
+        teacher_id: int,
+        semester: int,
+        type: AssessmentType,
+    ) -> list[Grade]:
+        """Give every student of the group a NOT_GRADED row for the subject and semester.
+
+        Idempotent: students that already have a row keep it, untouched.
+        """
+        _require(self.groups, "Group", group_id)
+        _require(self.subjects, "Subject", subject_id)
+        _require(self.teachers, "Teacher", teacher_id)
+        student_ids = [s.id for s in self.students.list(group_id=group_id)]
+        existing = {
+            g.student_id
+            for g in self.grades.list(
+                subject_id=subject_id, semester=semester, student_id=student_ids
+            )
+        }
+        for student_id in student_ids:
+            if student_id not in existing:
+                self.grades.add(
+                    Grade(
+                        student_id=student_id,
+                        subject_id=subject_id,
+                        teacher_id=teacher_id,
+                        type=type,
+                        semester=semester,
+                        status=GradeStatus.NOT_GRADED,
+                    )
+                )
+        return self.grades.list(subject_id=subject_id, semester=semester, student_id=student_ids)
+
+    def record_grade(self, grade_id: int, teacher_id: int, score: int) -> Grade:
+        """First grading or retake of an existing row; then the observers update the student."""
+        grade = _require(self.grades, "Grade", grade_id)
+        try:
+            grade.record(score, self.settings.pass_threshold())
+        except GradeAlreadyPassedError as error:
+            raise ConflictError(str(error)) from error
+        grade.teacher_id = teacher_id  # the row holds the current state, so the latest teacher
+        self.publisher.notify(
+            GradeRecorded(student_id=grade.student_id, subject_id=grade.subject_id, score=score)
+        )
+        return grade
+
+    def get_student_summary(self, student_id: int) -> StudentSummary:
+        student = _require(self.students, "Student", student_id)
+        grades = self.grades.list(student_id=student_id)
+        return StudentSummary(student, grades, [g for g in grades if g.is_debt()])
+
+    def get_group_gradebook(self, group_id: int, subject_id: int) -> list[Grade]:
+        """All grade rows (every semester) of the group's students for one subject."""
+        _require(self.groups, "Group", group_id)
+        _require(self.subjects, "Subject", subject_id)
+        student_ids = [s.id for s in self.students.list(group_id=group_id)]
+        return self.grades.list(subject_id=subject_id, student_id=student_ids)
+
+
+def create_gradebook_facade(session: Session) -> GradebookFacade:
+    """The one place that wires repositories, observers and the strategy from the settings."""
+    settings = SettingsService(SqlAlchemyRepository(session, SystemSetting))
+    students = SqlAlchemyRepository(session, Student)
+    grades = SqlAlchemyRepository(session, Grade)
+    publisher = GradeEventPublisher()
+    publisher.subscribe(AverageRecalcObserver(students, grades, settings.average_strategy()))
+    publisher.subscribe(DebtCounterObserver(students, grades))
+    return GradebookFacade(
+        grades=grades,
+        students=students,
+        subjects=SqlAlchemyRepository(session, Subject),
+        groups=SqlAlchemyRepository(session, Group),
+        teachers=SqlAlchemyRepository(session, Teacher),
+        publisher=publisher,
+        settings=settings,
+    )
