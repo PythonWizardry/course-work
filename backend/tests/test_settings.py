@@ -3,7 +3,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.domain.average_strategies import AverageStrategyName
+from app.domain.average_strategies import (
+    AverageStrategyName,
+    CreditWeightedAverageStrategy,
+    SimpleAverageStrategy,
+)
 from app.models import SystemSetting, User, UserRole
 from app.repositories import SqlAlchemyRepository
 from app.services.settings_service import SettingsService
@@ -42,6 +46,16 @@ def test_service_reads_stored_values(db_session: Session) -> None:
 
     assert service.pass_threshold() == 75
     assert service.average_strategy_name() is AverageStrategyName.SEMESTER
+
+
+def test_service_average_strategy_follows_the_setting(db_session: Session) -> None:
+    service = new_service(db_session)
+    assert isinstance(service.average_strategy(), CreditWeightedAverageStrategy)  # default
+
+    db_session.add(SystemSetting(key="average_strategy", value="simple", description="d"))
+    db_session.flush()
+
+    assert isinstance(service.average_strategy(), SimpleAverageStrategy)
 
 
 def test_service_update_creates_missing_rows_with_descriptions(db_session: Session) -> None:

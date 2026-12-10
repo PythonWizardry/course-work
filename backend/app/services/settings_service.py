@@ -1,4 +1,8 @@
-from app.domain.average_strategies import AverageStrategyName
+from app.domain.average_strategies import (
+    AverageStrategyName,
+    IAverageStrategy,
+    create_average_strategy,
+)
 from app.models import SystemSetting, User
 from app.repositories import IRepository
 
@@ -26,6 +30,9 @@ class SettingsService:
 
     def average_strategy_name(self) -> AverageStrategyName:
         return AverageStrategyName(self._value(AVERAGE_STRATEGY))
+
+    def average_strategy(self) -> IAverageStrategy:
+        return create_average_strategy(self.average_strategy_name())
 
     def update(
         self, pass_threshold: int, average_strategy: AverageStrategyName, updated_by: User
