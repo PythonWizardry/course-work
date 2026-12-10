@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 from sqlalchemy import CheckConstraint, Enum, ForeignKey, SmallInteger, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.domain.grade_states import GradeState, state_for
 from app.models.base import Base
 from app.models.enums import AssessmentType, GradeStatus
 
@@ -35,7 +36,7 @@ class Grade(Base):
     score: Mapped[int | None] = mapped_column(SmallInteger)
     attempt: Mapped[int] = mapped_column(SmallInteger, default=1)
     # Column `state` in the DB. The Python name `status` leaves `state` free
-    # for the State-pattern object (GradeState) added in Phase 5.
+    # for the State-pattern object (see the `state` property below).
     status: Mapped[GradeStatus] = mapped_column(
         "state", Enum(GradeStatus, name="grade_state"), default=GradeStatus.NOT_GRADED
     )
@@ -43,3 +44,15 @@ class Grade(Base):
     student: Mapped["Student"] = relationship()
     subject: Mapped["Subject"] = relationship()
     teacher: Mapped["Teacher"] = relationship()
+
+    @property
+    def state(self) -> GradeState:
+        """State pattern: the behaviour object for the current `status`."""
+        # `status` is None on a new Grade until the column default is applied on flush.
+        return state_for(self.status or GradeStatus.NOT_GRADED)
+
+    def record(self, score: int, threshold: int) -> None:
+        self.state.record(self, score, threshold)
+
+    def is_debt(self) -> bool:
+        return self.state.is_debt()

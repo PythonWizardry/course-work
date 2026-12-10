@@ -30,8 +30,9 @@ from app.models import (
     User,
     UserRole,
 )
+from app.services.settings_service import DEFAULT_SETTINGS
 
-PASS_THRESHOLD = 60
+PASS_THRESHOLD = int(DEFAULT_SETTINGS["pass_threshold"][0])
 STUDENTS_PER_GROUP = 10
 SLOTS_PER_SUBJECT = 2  # classes per week for each subject of a group
 
@@ -112,18 +113,8 @@ LAST_NAMES = [
 
 def seed_settings(session: Session) -> None:
     session.add_all(
-        [
-            SystemSetting(
-                key="pass_threshold",
-                value=str(PASS_THRESHOLD),
-                description="Minimum score (0-100) to pass a credit or exam",
-            ),
-            SystemSetting(
-                key="average_strategy",
-                value="credit_weighted",
-                description="Average grade formula: simple | credit_weighted | semester",
-            ),
-        ]
+        SystemSetting(key=key, value=value, description=description)
+        for key, (value, description) in DEFAULT_SETTINGS.items()
     )
 
 

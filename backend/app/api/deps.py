@@ -11,10 +11,11 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import decode_access_token
-from app.models import Group, Student, Subject, Teacher, User, UserRole
+from app.models import Group, Student, Subject, SystemSetting, Teacher, User, UserRole
 from app.repositories import SqlAlchemyRepository
 from app.services.auth_service import AuthService
 from app.services.group_service import GroupService
+from app.services.settings_service import SettingsService
 from app.services.student_service import StudentService
 from app.services.subject_service import SubjectService
 from app.services.teacher_service import TeacherService
@@ -59,6 +60,10 @@ def get_teacher_service(db: DbSession) -> TeacherService:
     return TeacherService(SqlAlchemyRepository(db, Teacher), SqlAlchemyRepository(db, User))
 
 
+def get_settings_service(db: DbSession) -> SettingsService:
+    return SettingsService(SqlAlchemyRepository(db, SystemSetting))
+
+
 def get_student_service(db: DbSession) -> StudentService:
     return StudentService(
         SqlAlchemyRepository(db, Student),
@@ -99,3 +104,9 @@ def require_role(*roles: UserRole) -> Callable[[User], User]:
         return user
 
     return check_role
+
+
+# One shared instance: FastAPI runs a dependency once per request, so a route can use
+# `require_admin` (router-level check) and `AdminUser` (the admin as a parameter) together.
+require_admin = require_role(UserRole.ADMIN)
+AdminUser = Annotated[User, Depends(require_admin)]
