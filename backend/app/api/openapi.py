@@ -21,7 +21,10 @@ TAGS = [
     {"name": "groups", "description": "Academic groups and their gradebooks."},
     {"name": "subjects", "description": "Subjects and their ECTS credits."},
     {"name": "teachers", "description": "Teachers and their accounts (admin only)."},
-    {"name": "teacher: my profile", "description": "My own record (teachers)."},
+    {
+        "name": "teacher: my profile",
+        "description": "My record and the grade rows I may record (teachers).",
+    },
     {"name": "students", "description": "Students and their accounts (admin only)."},
     {"name": "student: my records", "description": "My profile, grades and debts (students)."},
     {"name": "gradebooks", "description": "Open a grade sheet (admin)."},

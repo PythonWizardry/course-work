@@ -131,6 +131,15 @@ class GradebookFacade:
         student_ids = [s.id for s in self.students.list(group_id=group_id)]
         return self.grades.list(subject_id=subject_id, student_id=student_ids)
 
+    def get_teacher_grades(
+        self, teacher_id: int, subject_id: int | None = None, semester: int | None = None
+    ) -> list[Grade]:
+        """Every grade row assigned to the teacher, whatever group its student is in now."""
+        filters = {"subject_id": subject_id, "semester": semester}
+        return self.grades.list(
+            teacher_id=teacher_id, **{name: v for name, v in filters.items() if v is not None}
+        )
+
     def recalculate_averages(self) -> None:
         """Recalculate every student's average with the current strategy and credits.
 

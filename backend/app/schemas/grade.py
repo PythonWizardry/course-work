@@ -91,3 +91,20 @@ class GradebookRowRead(GradeRead):
             student_name=grade.student.full_name,
             record_book_no=grade.student.record_book_no,
         )
+
+
+class TeacherGradeRead(GradebookRowRead):
+    """A row assigned to the teacher: with the student's current group and the subject."""
+
+    group_id: int
+    group_name: str
+    subject_name: str
+
+    @classmethod
+    def from_grade(cls, grade: Grade) -> "TeacherGradeRead":
+        return cls(
+            **GradebookRowRead.from_grade(grade).model_dump(),
+            group_id=grade.student.group.id,
+            group_name=grade.student.group.name,
+            subject_name=grade.subject.name,
+        )
