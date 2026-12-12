@@ -22,6 +22,7 @@ from app.models import (
     User,
     UserRole,
 )
+from app.reports.factory import ReportFactory
 from app.repositories import SqlAlchemyRepository
 from app.services.auth_service import AuthService
 from app.services.group_service import GroupService
@@ -90,6 +91,10 @@ def get_schedule_service(db: DbSession) -> ScheduleService:
         SqlAlchemyRepository(db, Subject),
         SqlAlchemyRepository(db, Teacher),
     )
+
+
+def get_report_factory(db: DbSession) -> ReportFactory:
+    return ReportFactory(db)
 
 
 def get_gradebook_facade(db: DbSession) -> GradebookFacade:
