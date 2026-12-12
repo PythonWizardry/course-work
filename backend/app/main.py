@@ -9,6 +9,7 @@ from app.api.routers import (
     gradebooks,
     grades,
     groups,
+    schedule,
     settings,
     student_me,
     students,
@@ -29,6 +30,7 @@ app.include_router(students.router, prefix="/api/v1")
 app.include_router(settings.router, prefix="/api/v1")
 app.include_router(gradebooks.router, prefix="/api/v1")
 app.include_router(grades.router, prefix="/api/v1")
+app.include_router(schedule.router, prefix="/api/v1")
 
 
 @app.get("/api/v1/health", tags=["health"])

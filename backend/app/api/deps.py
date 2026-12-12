@@ -12,10 +12,20 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import decode_access_token
 from app.facades.gradebook import GradebookFacade, create_gradebook_facade
-from app.models import Group, Student, Subject, SystemSetting, Teacher, User, UserRole
+from app.models import (
+    Group,
+    ScheduleSlot,
+    Student,
+    Subject,
+    SystemSetting,
+    Teacher,
+    User,
+    UserRole,
+)
 from app.repositories import SqlAlchemyRepository
 from app.services.auth_service import AuthService
 from app.services.group_service import GroupService
+from app.services.schedule_service import ScheduleService
 from app.services.settings_service import SettingsService
 from app.services.student_service import StudentService
 from app.services.subject_service import SubjectService
@@ -70,6 +80,15 @@ def get_student_service(db: DbSession) -> StudentService:
         SqlAlchemyRepository(db, Student),
         SqlAlchemyRepository(db, User),
         SqlAlchemyRepository(db, Group),
+    )
+
+
+def get_schedule_service(db: DbSession) -> ScheduleService:
+    return ScheduleService(
+        SqlAlchemyRepository(db, ScheduleSlot),
+        SqlAlchemyRepository(db, Group),
+        SqlAlchemyRepository(db, Subject),
+        SqlAlchemyRepository(db, Teacher),
     )
 
 
@@ -147,3 +166,23 @@ CurrentStudent = Annotated[Student, Depends(get_current_student)]
 
 # Teachers and the dean's office; students are not allowed.
 require_staff = require_role(UserRole.ADMIN, UserRole.TEACHER)
+
+
+@dataclass
+class ScheduleOwner:
+    """Whose week to show: exactly one of the two ids is set."""
+
+    group_id: int | None = None
+    teacher_id: int | None = None
+
+
+def get_my_schedule_owner(user: CurrentUser, db: DbSession) -> ScheduleOwner:
+    """A student sees their group's week, a teacher their own; 403 for the admin."""
+    if user.role == UserRole.STUDENT:
+        return ScheduleOwner(group_id=get_current_student(user, db).group_id)
+    if user.role == UserRole.TEACHER:
+        return ScheduleOwner(teacher_id=get_current_teacher(user, db).id)
+    raise HTTPException(status.HTTP_403_FORBIDDEN, detail="This account has no schedule of its own")
+
+
+MySchedule = Annotated[ScheduleOwner, Depends(get_my_schedule_owner)]
