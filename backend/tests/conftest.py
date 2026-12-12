@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.core import security
 from app.core.config import get_settings
-from app.core.database import get_db
+from app.core.database import SessionLocal, get_db
 from app.core.security import hash_password
 from app.main import app
 from app.models import Base, User, UserRole
@@ -67,9 +67,10 @@ def db_session(engine: Engine) -> Iterator[Session]:
     """
     with engine.connect() as connection:
         transaction = connection.begin()
+        # SessionLocal, so tests run with the app's session options (e.g. no autoflush).
         # A session.commit() in the code under test only releases a SAVEPOINT,
         # so the outer transaction can still be rolled back.
-        session = Session(bind=connection, join_transaction_mode="create_savepoint")
+        session = SessionLocal(bind=connection, join_transaction_mode="create_savepoint")
         yield session
         session.close()
         transaction.rollback()
@@ -80,7 +81,15 @@ def client(db_session: Session) -> Iterator[TestClient]:
     """HTTP client for the app; every request uses the test's rolled-back session."""
 
     def override_get_db() -> Iterator[Session]:
-        yield db_session
+        """Like get_db: commit after a request, roll back if it failed."""
+        # Keep what the test has set up, so a failed request undoes only its own changes.
+        db_session.commit()
+        try:
+            yield db_session
+            db_session.commit()
+        except Exception:
+            db_session.rollback()
+            raise
 
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:

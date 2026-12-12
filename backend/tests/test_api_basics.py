@@ -1,5 +1,6 @@
 """Error bodies, CORS and the API documentation."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.api.deps import get_group_service
@@ -26,6 +27,21 @@ def test_validation_error_does_not_repeat_the_input(client: TestClient, admin_he
 
     assert response.status_code == 422
     assert "secret-123" not in response.text
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "/api/v1/groups/99999999999",
+        "/api/v1/schedule?group_id=99999999999",
+        "/api/v1/groups?offset=99999999999999999999",
+    ],
+)
+def test_huge_number_is_a_validation_error_not_a_crash(client: TestClient, admin_headers, url: str):
+    response = client.get(url, headers=admin_headers)
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "A value is out of range or has invalid characters"
 
 
 def test_unknown_url_has_a_detail_too(client: TestClient):

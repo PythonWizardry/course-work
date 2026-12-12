@@ -26,6 +26,7 @@ def world(db_session: Session) -> World:
 def record(world: World, sheet: list[Grade], student: int, score: int) -> None:
     grade = world.row_of(sheet, world.students[student])
     world.facade.record_grade(grade.id, world.teacher.id, score)
+    world.session.commit()  # as the request that records a grade does
 
 
 def test_group_performance_has_one_row_per_group(world: World):
@@ -63,6 +64,7 @@ def test_group_performance_shows_a_group_without_students(world: World):
 
 def test_group_performance_filters_by_year_of_study(world: World):
     world.add_group("KN-31").year_of_study = 3
+    world.session.commit()
 
     result = GroupPerformanceReport(world.session, {"year_of_study": 3}).generate()
 

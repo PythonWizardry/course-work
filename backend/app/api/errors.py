@@ -6,7 +6,7 @@ FastAPI's HTTPException (401, 403, unknown URL, ...) already has that shape.
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DataError, IntegrityError
 
 from app.schemas.error import FieldError, ValidationErrorResponse
 from app.services.exceptions import ConflictError, ForbiddenError, NotFoundError
@@ -29,6 +29,14 @@ def _integrity_error(request: Request, exc: Exception) -> JSONResponse:
     return JSONResponse(
         status_code=status.HTTP_409_CONFLICT,
         content={"detail": "The operation conflicts with existing data"},
+    )
+
+
+def _data_error(request: Request, exc: Exception) -> JSONResponse:
+    # The DB can't hold a value from the request, e.g. an id of 99999999999.
+    body = ValidationErrorResponse(detail="A value is out of range or has invalid characters")
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, content=body.model_dump()
     )
 
 
@@ -63,3 +71,4 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(ForbiddenError, _forbidden)
     app.add_exception_handler(ConflictError, _conflict)
     app.add_exception_handler(IntegrityError, _integrity_error)
+    app.add_exception_handler(DataError, _data_error)
