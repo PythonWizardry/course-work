@@ -73,20 +73,23 @@ class GradebookFacade:
     ) -> list[Grade]:
         """Give every student of the group a NOT_GRADED row for the subject and semester.
 
-        Idempotent: students that already have a row keep it, untouched.
+        Repeating it adds no duplicates and never touches a graded row. Rows that are still
+        NOT_GRADED take the new `teacher_id` and `type`, so a wrongly opened sheet can be fixed.
         """
         _require(self.groups, "Group", group_id)
         _require(self.subjects, "Subject", subject_id)
         _require(self.teachers, "Teacher", teacher_id)
         student_ids = [s.id for s in self.students.list(group_id=group_id)]
-        existing = {
-            g.student_id
-            for g in self.grades.list(
-                subject_id=subject_id, semester=semester, student_id=student_ids
-            )
-        }
+        have_row = set()
+        for grade in self.grades.list(
+            subject_id=subject_id, semester=semester, student_id=student_ids
+        ):
+            have_row.add(grade.student_id)
+            if grade.status == GradeStatus.NOT_GRADED:
+                grade.teacher_id = teacher_id
+                grade.type = type
         for student_id in student_ids:
-            if student_id not in existing:
+            if student_id not in have_row:
                 self.grades.add(
                     Grade(
                         student_id=student_id,

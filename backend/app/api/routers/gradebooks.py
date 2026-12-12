@@ -8,7 +8,10 @@ router = APIRouter(prefix="/gradebooks", tags=["gradebooks"], dependencies=[Depe
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 def open_gradebook(data: GradebookOpen, gradebook: Gradebook) -> list[GradeRead]:
-    """Open a sheet: one NOT_GRADED row per student of the group. Repeating it is harmless."""
+    """Open a sheet: one NOT_GRADED row per student of the group.
+
+    Opening it again changes the teacher and type of the rows that are not graded yet.
+    """
     grades = gradebook.open_gradebook(
         data.group_id, data.subject_id, data.teacher_id, data.semester, data.type
     )

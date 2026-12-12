@@ -121,6 +121,37 @@ def test_open_gradebook_adds_only_missing_rows_and_keeps_existing_ones(world: Wo
     assert new_row.type == AssessmentType.CREDIT
 
 
+def test_reopening_with_another_teacher_moves_only_ungraded_rows(world: World) -> None:
+    sheet = world.open()
+    passed, debt, ungraded = (world.row_of(sheet, s) for s in world.students)
+    world.facade.record_grade(passed.id, world.teacher.id, 90)
+    world.facade.record_grade(debt.id, world.teacher.id, 40)
+
+    world.facade.open_gradebook(world.group.id, world.subject.id, world.other_teacher.id, 3, EXAM)
+
+    assert passed.teacher_id == world.teacher.id
+    assert debt.teacher_id == world.teacher.id
+    assert ungraded.teacher_id == world.other_teacher.id
+    # The right to record moves with the row.
+    with pytest.raises(ForbiddenError):
+        world.facade.record_grade(ungraded.id, world.teacher.id, 80)
+    world.facade.record_grade(ungraded.id, world.other_teacher.id, 80)
+    assert ungraded.status == GradeStatus.PASSED
+
+
+def test_reopening_with_another_type_changes_only_ungraded_rows(world: World) -> None:
+    sheet = world.open()
+    graded, ungraded, _ = (world.row_of(sheet, s) for s in world.students)
+    world.facade.record_grade(graded.id, world.teacher.id, 90)
+
+    world.facade.open_gradebook(
+        world.group.id, world.subject.id, world.teacher.id, 3, AssessmentType.CREDIT
+    )
+
+    assert graded.type == EXAM
+    assert ungraded.type == AssessmentType.CREDIT
+
+
 def test_open_gradebook_for_another_semester_makes_new_rows(world: World) -> None:
     world.open(semester=3)
     world.open(semester=4)
