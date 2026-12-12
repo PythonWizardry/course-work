@@ -2,9 +2,16 @@ from fastapi import APIRouter
 
 from app.api.deps import CurrentStudent, Gradebook
 from app.schemas.grade import StudentGradeRead, StudentGradesRead
+from app.schemas.student import StudentRead
 
 # Not in students.py: that router is admin-only. These are for the logged-in student.
 router = APIRouter(prefix="/students/me", tags=["student: my records"])
+
+
+@router.get("")
+def my_profile(student: CurrentStudent) -> StudentRead:
+    """My record: name, record book number, group, average and number of debts."""
+    return StudentRead.model_validate(student)
 
 
 @router.get("/grades")

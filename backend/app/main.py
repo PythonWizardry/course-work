@@ -17,6 +17,7 @@ from app.api.routers import (
     student_me,
     students,
     subjects,
+    teacher_me,
     teachers,
 )
 from app.core.config import get_settings
@@ -43,6 +44,8 @@ register_exception_handlers(app)
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(groups.router, prefix="/api/v1")
 app.include_router(subjects.router, prefix="/api/v1")
+# Before teachers.router, for the same reason as student_me below.
+app.include_router(teacher_me.router, prefix="/api/v1")
 app.include_router(teachers.router, prefix="/api/v1")
 # Before students.router, so "/students/me/..." is never read as "/students/{student_id}".
 app.include_router(student_me.router, prefix="/api/v1")
