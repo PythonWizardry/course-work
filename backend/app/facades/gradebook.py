@@ -1,5 +1,6 @@
 """Facade pattern: one simple entry point for everything that happens in a gradebook."""
 
+from collections import defaultdict
 from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
@@ -126,6 +127,19 @@ class GradebookFacade:
         _require(self.subjects, "Subject", subject_id)
         student_ids = [s.id for s in self.students.list(group_id=group_id)]
         return self.grades.list(subject_id=subject_id, student_id=student_ids)
+
+    def recalculate_averages(self) -> None:
+        """Recalculate every student's average with the current strategy and credits.
+
+        Needed when the formula or a subject's credits change: no grade is recorded then,
+        so the observers are not triggered.
+        """
+        strategy = self.settings.average_strategy()
+        grades_by_student: defaultdict[int, list[Grade]] = defaultdict(list)
+        for grade in self.grades.list():
+            grades_by_student[grade.student_id].append(grade)
+        for student in self.students.list():
+            student.average_grade = strategy.calculate(grades_by_student[student.id])
 
 
 def create_gradebook_facade(session: Session) -> GradebookFacade:

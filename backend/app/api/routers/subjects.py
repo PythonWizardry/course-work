@@ -2,7 +2,13 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
 
-from app.api.deps import Pagination, get_current_user, get_subject_service, require_role
+from app.api.deps import (
+    Gradebook,
+    Pagination,
+    get_current_user,
+    get_subject_service,
+    require_role,
+)
 from app.models import UserRole
 from app.schemas.common import Page
 from app.schemas.subject import SubjectIn, SubjectRead
@@ -37,8 +43,12 @@ def create_subject(data: SubjectIn, service: Service) -> SubjectRead:
 
 
 @router.put("/{subject_id}", dependencies=admin_only)
-def update_subject(subject_id: int, data: SubjectIn, service: Service) -> SubjectRead:
-    return SubjectRead.model_validate(service.update(subject_id, data))
+def update_subject(
+    subject_id: int, data: SubjectIn, service: Service, gradebook: Gradebook
+) -> SubjectRead:
+    subject = service.update(subject_id, data)
+    gradebook.recalculate_averages()  # the ECTS credits may have changed
+    return SubjectRead.model_validate(subject)
 
 
 @router.delete("/{subject_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=admin_only)
