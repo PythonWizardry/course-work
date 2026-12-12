@@ -24,8 +24,7 @@ class GroupService:
 
     def update(self, group_id: int, data: GroupIn) -> Group:
         group = self.get(group_id)
-        if data.name != group.name:
-            self._ensure_name_is_free(data.name)
+        self._ensure_name_is_free(data.name, ignore_id=group.id)
         for field, value in data.model_dump().items():
             setattr(group, field, value)
         return group
@@ -36,6 +35,11 @@ class GroupService:
             raise ConflictError(f"Group '{group.name}' has students; move or delete them first")
         self.groups.delete(group)
 
-    def _ensure_name_is_free(self, name: str) -> None:
-        if self.groups.count(name=name):
-            raise ConflictError(f"Group '{name}' already exists")
+    def _ensure_name_is_free(self, name: str, ignore_id: int | None = None) -> None:
+        """Names are compared ignoring case: "kn-21" is the same group as "KN-21".
+
+        `ignore_id` is the group being renamed, so it may change the case of its own name.
+        """
+        for other in self.groups.list():  # a short table: compared in Python
+            if other.id != ignore_id and other.name.casefold() == name.casefold():
+                raise ConflictError(f"Group '{other.name}' already exists")

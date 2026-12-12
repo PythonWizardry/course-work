@@ -352,3 +352,19 @@ def test_group_gradebook_unknown_ids_give_not_found(world: World) -> None:
         world.facade.get_group_gradebook(999_999, world.subject.id)
     with pytest.raises(NotFoundError):
         world.facade.get_group_gradebook(world.group.id, 999_999)
+
+
+def test_open_gradebook_for_a_deactivated_teacher_is_a_conflict(world: World) -> None:
+    world.other_teacher.user.is_active = False
+
+    with pytest.raises(ConflictError, match="deactivated"):
+        world.facade.open_gradebook(
+            world.group.id, world.subject.id, world.other_teacher.id, 3, EXAM
+        )
+
+
+def test_semester_must_fit_the_year_of_study(world: World) -> None:
+    assert len(world.open(semester=4)) == 3  # year 2: semesters 1-4
+
+    with pytest.raises(ConflictError, match="at most 4"):
+        world.open(semester=5)

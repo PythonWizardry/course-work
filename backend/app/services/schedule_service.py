@@ -41,6 +41,7 @@ class ScheduleService:
 
     def add_slot(self, data: ScheduleSlotIn) -> ScheduleSlot:
         group, subject, teacher = self._load_parts(data)
+        self._ensure_can_teach(teacher)
         self._ensure_free(data, group, teacher)
         return self.slots.add(
             ScheduleSlot(
@@ -56,6 +57,9 @@ class ScheduleService:
     def update_slot(self, slot_id: int, data: ScheduleSlotIn) -> ScheduleSlot:
         slot = self.get(slot_id)
         group, subject, teacher = self._load_parts(data)
+        # A class that already belongs to a deactivated teacher can still be edited or moved.
+        if teacher.id != slot.teacher.id:
+            self._ensure_can_teach(teacher)
         self._ensure_free(data, group, teacher, ignore_id=slot.id)
         slot.group = group
         slot.subject = subject
@@ -79,6 +83,11 @@ class ScheduleService:
         if teacher is None:
             raise NotFoundError("Teacher", data.teacher_id)
         return group, subject, teacher
+
+    @staticmethod
+    def _ensure_can_teach(teacher: Teacher) -> None:
+        if not teacher.user.is_active:
+            raise ConflictError(f"{teacher.full_name} is deactivated and can't get new classes")
 
     def _ensure_free(
         self,

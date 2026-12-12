@@ -210,3 +210,38 @@ def test_delete_subject_used_in_schedule_is_409(
 
     assert response.status_code == 409
     assert response.json()["detail"] == "The operation conflicts with existing data"
+
+
+def test_names_differing_only_by_case_are_duplicates(
+    client: TestClient, admin_headers: dict
+) -> None:
+    create_subject(client, admin_headers, "Databases")
+
+    response = client.post(URL, json=subject_body("databases"), headers=admin_headers)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Subject 'Databases' already exists"
+
+
+def test_rename_to_another_name_in_other_case_is_409(
+    client: TestClient, admin_headers: dict
+) -> None:
+    create_subject(client, admin_headers, "Databases")
+    other = create_subject(client, admin_headers, "Algebra")
+
+    response = client.put(
+        f"{URL}/{other['id']}", json=subject_body("DATABASES"), headers=admin_headers
+    )
+
+    assert response.status_code == 409
+
+
+def test_changing_the_case_of_own_name_is_allowed(client: TestClient, admin_headers: dict) -> None:
+    item = create_subject(client, admin_headers, "Databases")
+
+    response = client.put(
+        f"{URL}/{item['id']}", json=subject_body("databases"), headers=admin_headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "databases"

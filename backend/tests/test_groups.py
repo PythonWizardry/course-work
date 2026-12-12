@@ -228,3 +228,34 @@ def test_delete_group_used_in_schedule_is_409(
 
     assert response.status_code == 409
     assert response.json()["detail"] == "The operation conflicts with existing data"
+
+
+def test_names_differing_only_by_case_are_duplicates(
+    client: TestClient, admin_headers: dict
+) -> None:
+    create_group(client, admin_headers, "KN-21")
+
+    response = client.post(URL, json=group_body("kn-21"), headers=admin_headers)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Group 'KN-21' already exists"
+
+
+def test_rename_to_another_name_in_other_case_is_409(
+    client: TestClient, admin_headers: dict
+) -> None:
+    create_group(client, admin_headers, "KN-21")
+    other = create_group(client, admin_headers, "KN-22")
+
+    response = client.put(f"{URL}/{other['id']}", json=group_body("KN-21"), headers=admin_headers)
+
+    assert response.status_code == 409
+
+
+def test_changing_the_case_of_own_name_is_allowed(client: TestClient, admin_headers: dict) -> None:
+    item = create_group(client, admin_headers, "KN-21")
+
+    response = client.put(f"{URL}/{item['id']}", json=group_body("kn-21"), headers=admin_headers)
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "kn-21"

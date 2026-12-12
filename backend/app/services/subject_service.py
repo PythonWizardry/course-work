@@ -24,8 +24,7 @@ class SubjectService:
 
     def update(self, subject_id: int, data: SubjectIn) -> Subject:
         subject = self.get(subject_id)
-        if data.name != subject.name:
-            self._ensure_name_is_free(data.name)
+        self._ensure_name_is_free(data.name, ignore_id=subject.id)
         for field, value in data.model_dump().items():
             setattr(subject, field, value)
         return subject
@@ -35,6 +34,11 @@ class SubjectService:
         # delete and the IntegrityError handler turns it into a 409.
         self.subjects.delete(self.get(subject_id))
 
-    def _ensure_name_is_free(self, name: str) -> None:
-        if self.subjects.count(name=name):
-            raise ConflictError(f"Subject '{name}' already exists")
+    def _ensure_name_is_free(self, name: str, ignore_id: int | None = None) -> None:
+        """Names are compared ignoring case: "kn-21" is the same subject as "KN-21".
+
+        `ignore_id` is the subject being renamed, so it may change the case of its own name.
+        """
+        for other in self.subjects.list():  # a short table: compared in Python
+            if other.id != ignore_id and other.name.casefold() == name.casefold():
+                raise ConflictError(f"Subject '{other.name}' already exists")

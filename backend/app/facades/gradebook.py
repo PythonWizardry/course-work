@@ -76,9 +76,17 @@ class GradebookFacade:
         Repeating it adds no duplicates and never touches a graded row. Rows that are still
         NOT_GRADED take the new `teacher_id` and `type`, so a wrongly opened sheet can be fixed.
         """
-        _require(self.groups, "Group", group_id)
+        group = _require(self.groups, "Group", group_id)
         _require(self.subjects, "Subject", subject_id)
-        _require(self.teachers, "Teacher", teacher_id)
+        teacher = _require(self.teachers, "Teacher", teacher_id)
+        if not teacher.user.is_active:
+            raise ConflictError(f"{teacher.full_name} is deactivated and can't get a gradebook")
+        # Two semesters per year: a year-2 group can't be graded for semester 5.
+        if semester > 2 * group.year_of_study:
+            raise ConflictError(
+                f"Group '{group.name}' is in year {group.year_of_study}, "
+                f"so the semester can be at most {2 * group.year_of_study}"
+            )
         student_ids = [s.id for s in self.students.list(group_id=group_id)]
         have_row = set()
         for grade in self.grades.list(

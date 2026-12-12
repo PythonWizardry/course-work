@@ -144,3 +144,27 @@ def test_unknown_id_is_not_found(world: World, field: str) -> None:
 def test_slot_data_is_validated(world: World, overrides: dict[str, Any]) -> None:
     with pytest.raises(ValidationError):
         world.data(**overrides)
+
+
+def test_deactivated_teacher_gets_no_new_class(world: World) -> None:
+    world.teacher.user.is_active = False
+
+    with pytest.raises(ConflictError, match="deactivated"):
+        world.service.add_slot(world.data())
+
+
+def test_class_of_a_deactivated_teacher_can_still_be_moved(world: World) -> None:
+    slot = world.slots.list()[0]  # the fixture's slot, taught by world.teacher
+    world.teacher.user.is_active = False
+
+    moved = world.service.update_slot(slot.id, world.data(pair_number=2))
+
+    assert moved.pair_number == 2
+
+
+def test_class_cannot_be_given_to_a_deactivated_teacher(world: World) -> None:
+    slot = world.slots.list()[0]  # the fixture's slot, taught by world.teacher
+    world.other_teacher.user.is_active = False
+
+    with pytest.raises(ConflictError, match="deactivated"):
+        world.service.update_slot(slot.id, world.data(teacher_id=world.other_teacher.id))
