@@ -1,9 +1,11 @@
 from fastapi import FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.deps import DbSession
 from app.api.errors import register_exception_handlers
+from app.api.openapi import API_DESCRIPTION, TAGS
 from app.api.routers import (
     auth,
     gradebooks,
@@ -17,8 +19,25 @@ from app.api.routers import (
     subjects,
     teachers,
 )
+from app.core.config import get_settings
+from app.schemas.error import ValidationErrorResponse
 
-app = FastAPI(title="Student Records System", version="0.1.0")
+app = FastAPI(
+    title="Student Records System",
+    version="0.1.0",
+    description=API_DESCRIPTION,
+    openapi_tags=TAGS,
+    # Replaces FastAPI's default 422 schema in the docs with the shape we really send.
+    responses={422: {"model": ValidationErrorResponse}},
+)
+# Lets the frontend, served from another port, call the API from the browser.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=get_settings().cors_origins,
+    allow_methods=["*"],
+    allow_headers=["Authorization", "Content-Type"],
+    expose_headers=["Content-Disposition"],  # the file name of a CSV report
+)
 
 register_exception_handlers(app)
 app.include_router(auth.router, prefix="/api/v1")
