@@ -1,4 +1,11 @@
-import { createTheme, type MantineColorsTuple } from '@mantine/core';
+import {
+  Button,
+  createTheme,
+  Paper,
+  Title,
+  type CSSVariablesResolver,
+  type MantineColorsTuple,
+} from '@mantine/core';
 
 // Colours and tokens come from frontend/DESIGN.md (direction B2). Change them there first.
 
@@ -28,4 +35,18 @@ export const theme = createTheme({
     mutedText: '#5B6B58',
     border: '#D6E9C9',
   },
+  components: {
+    // Touch target: every button is at least 44 px high.
+    Button: Button.extend({ vars: () => ({ root: { '--button-height': '44px' } }) }),
+    // Card and table borders. Mantine sets this variable on the Paper element itself, so it is overridden there.
+    Paper: Paper.extend({ styles: { root: { '--paper-border-color': '#D6E9C9' } } }),
+    Title: Title.extend({ defaultProps: { c: 'brand.9' } }),
+  },
+});
+
+// Mantine's default "dimmed" grey is only 3.3:1 on white; DESIGN.md's muted text is 5.7:1.
+export const cssVariablesResolver: CSSVariablesResolver = () => ({
+  variables: {},
+  light: { '--mantine-color-dimmed': '#5B6B58' },
+  dark: {},
 });

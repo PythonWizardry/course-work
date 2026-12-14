@@ -1,22 +1,55 @@
-import { Container, Paper, Text, Title } from '@mantine/core';
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
 
-// Placeholder until the login page and role-based layout (Phase 9, step 3).
-function HomePage() {
-  return (
-    <Container py="xl">
-      <Paper withBorder p="xl" radius="lg">
-        <Title order={1}>Student Records</Title>
-        <Text c="dimmed">The frontend is running. Login and layout come next.</Text>
-      </Paper>
-    </Container>
-  );
+import { useAuth } from './auth/AuthContext.ts';
+import { RequireAuth } from './auth/RequireAuth.tsx';
+import { FullPageLoader } from './components/FullPageLoader.tsx';
+import { AppLayout } from './layout/AppLayout.tsx';
+import { homePath } from './layout/navigation.ts';
+import { LoginPage } from './pages/auth/LoginPage.tsx';
+import { PlaceholderPage } from './pages/PlaceholderPage.tsx';
+
+/** "/" and unknown URLs: the user's home page, or the login page. */
+function HomeRedirect() {
+  const { user, isLoading } = useAuth();
+  if (isLoading) {
+    return <FullPageLoader />;
+  }
+  return <Navigate to={user ? homePath(user.role) : '/login'} replace />;
 }
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
+      <Route path="/login" element={<LoginPage />} />
+
+      <Route element={<RequireAuth />}>
+        <Route element={<AppLayout />}>
+          <Route element={<RequireAuth roles={['ADMIN']} />}>
+            <Route path="/admin/groups" element={<PlaceholderPage title="Groups" phase={10} />} />
+            <Route path="/admin/subjects" element={<PlaceholderPage title="Subjects" phase={10} />} />
+            <Route path="/admin/teachers" element={<PlaceholderPage title="Teachers" phase={10} />} />
+            <Route path="/admin/students" element={<PlaceholderPage title="Students" phase={10} />} />
+            <Route path="/admin/schedule" element={<PlaceholderPage title="Schedule" phase={10} />} />
+            <Route path="/admin/gradebooks" element={<PlaceholderPage title="Gradebooks" phase={10} />} />
+            <Route path="/admin/reports" element={<PlaceholderPage title="Reports" phase={13} />} />
+            <Route path="/admin/settings" element={<PlaceholderPage title="Settings" phase={10} />} />
+          </Route>
+
+          <Route element={<RequireAuth roles={['TEACHER']} />}>
+            <Route path="/teacher/schedule" element={<PlaceholderPage title="My schedule" phase={11} />} />
+            <Route path="/teacher/gradebook" element={<PlaceholderPage title="Gradebook" phase={11} />} />
+          </Route>
+
+          <Route element={<RequireAuth roles={['STUDENT']} />}>
+            <Route path="/student/profile" element={<PlaceholderPage title="Profile" phase={12} />} />
+            <Route path="/student/grades" element={<PlaceholderPage title="My grades" phase={12} />} />
+            <Route path="/student/debts" element={<PlaceholderPage title="Debts" phase={12} />} />
+            <Route path="/student/schedule" element={<PlaceholderPage title="Schedule" phase={12} />} />
+          </Route>
+        </Route>
+      </Route>
+
+      <Route path="*" element={<HomeRedirect />} />
     </Routes>
   );
 }
