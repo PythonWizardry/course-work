@@ -4,6 +4,9 @@ import type { ApiErrorBody } from './types.ts';
 
 const TOKEN_KEY = 'access_token';
 
+/** Rows per page in the admin tables (the API allows up to 100). */
+export const PAGE_SIZE = 20;
+
 /** The only place that touches the saved JWT. */
 export const tokenStorage = {
   get: (): string | null => localStorage.getItem(TOKEN_KEY),
@@ -55,9 +58,11 @@ export function getErrorMessage(error: unknown): string {
     if (!error.response) {
       return 'Cannot reach the server. Please try again later.';
     }
-    const detail = error.response.data?.detail;
+    const { detail, errors } = error.response.data ?? {};
     if (typeof detail === 'string') {
-      return detail;
+      // 422: "Validation failed: name: String should have at most 20 characters"
+      const fields = errors?.map((e) => `${e.field.replace(/^body\./, '')}: ${e.message}`);
+      return fields?.length ? `${detail}: ${fields.join('; ')}` : detail;
     }
   }
   return 'Something went wrong. Please try again.';

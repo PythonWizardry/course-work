@@ -2,6 +2,7 @@ import {
   Button,
   createTheme,
   Paper,
+  Table,
   Title,
   type CSSVariablesResolver,
   type MantineColorsTuple,
@@ -41,12 +42,20 @@ export const theme = createTheme({
     // Card and table borders. Mantine sets this variable on the Paper element itself, so it is overridden there.
     Paper: Paper.extend({ styles: { root: { '--paper-border-color': '#D6E9C9' } } }),
     Title: Title.extend({ defaultProps: { c: 'brand.9' } }),
+    Table: Table.extend({
+      styles: { thead: { backgroundColor: '#EAF3E3' }, th: { color: '#2F5A28' } },
+    }),
   },
 });
 
-// Mantine's default "dimmed" grey is only 3.3:1 on white; DESIGN.md's muted text is 5.7:1.
+// Text colours that Mantine's defaults make too pale for 4.5:1 (WCAG AA):
+// muted text (default grey 3.3:1 -> 5.7:1) and red error text / red alerts (#F03E3E ~3.6:1 -> red.9 #C92A2A 5.8:1).
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
-  light: { '--mantine-color-dimmed': '#5B6B58' },
+  light: {
+    '--mantine-color-dimmed': '#5B6B58',
+    '--mantine-color-error': 'var(--mantine-color-red-9)',
+    '--mantine-color-red-light-color': 'var(--mantine-color-red-9)',
+  },
   dark: {},
 });

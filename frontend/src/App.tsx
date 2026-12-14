@@ -5,6 +5,8 @@ import { RequireAuth } from './auth/RequireAuth.tsx';
 import { FullPageLoader } from './components/FullPageLoader.tsx';
 import { AppLayout } from './layout/AppLayout.tsx';
 import { homePath } from './layout/navigation.ts';
+import { GroupsPage } from './pages/admin/GroupsPage.tsx';
+import { SubjectsPage } from './pages/admin/SubjectsPage.tsx';
 import { LoginPage } from './pages/auth/LoginPage.tsx';
 import { PlaceholderPage } from './pages/PlaceholderPage.tsx';
 
@@ -25,8 +27,8 @@ export default function App() {
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
           <Route element={<RequireAuth roles={['ADMIN']} />}>
-            <Route path="/admin/groups" element={<PlaceholderPage title="Groups" phase={10} />} />
-            <Route path="/admin/subjects" element={<PlaceholderPage title="Subjects" phase={10} />} />
+            <Route path="/admin/groups" element={<GroupsPage />} />
+            <Route path="/admin/subjects" element={<SubjectsPage />} />
             <Route path="/admin/teachers" element={<PlaceholderPage title="Teachers" phase={10} />} />
             <Route path="/admin/students" element={<PlaceholderPage title="Students" phase={10} />} />
             <Route path="/admin/schedule" element={<PlaceholderPage title="Schedule" phase={10} />} />
