@@ -1,0 +1,37 @@
+.table {
+  table-layout: fixed; /* six equal day columns */
+}
+
+.pairCell {
+  width: 80px;
+  white-space: nowrap;
+}
+
+/* A class in the grid: a light brand card (DESIGN.md: brand 0 background, brand 2 border). */
+.slot {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 10px;
+  border: 1px solid var(--mantine-color-brand-2);
+  border-radius: 10px;
+  background-color: var(--mantine-color-brand-0);
+  text-align: left;
+}
+
+button.slot:hover {
+  border-color: var(--mantine-color-brand-5);
+}
+
+/* An empty cell the admin can click to add a class. */
+.addButton {
+  width: 100%;
+  min-height: 72px;
+  border: 1px dashed var(--mantine-color-brand-3);
+  border-radius: 10px;
+  color: var(--mantine-color-brand-8);
+}
+
+.addButton:hover {
+  background-color: var(--mantine-color-brand-0);
+}

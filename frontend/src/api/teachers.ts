@@ -6,6 +6,11 @@ export async function listTeachers(limit: number, offset: number): Promise<Page<
   return data;
 }
 
+/** All teachers in one request, for dropdowns (the API caps a page at 100). */
+export async function listAllTeachers(): Promise<Teacher[]> {
+  return (await listTeachers(100, 0)).items;
+}
+
 export async function createTeacher(body: TeacherCreate): Promise<Teacher> {
   const { data } = await api.post<Teacher>('/teachers', body);
   return data;

@@ -98,6 +98,28 @@ export interface StudentFilters {
   year_of_study: number | null;
 }
 
+/** One class in the weekly schedule, with the names a timetable needs. */
+export interface ScheduleSlot {
+  id: number;
+  group_id: number;
+  group_name: string;
+  subject_id: number;
+  subject_name: string;
+  teacher_id: number;
+  teacher_name: string;
+  /** Stored uppercase by the backend. */
+  room: string;
+  /** 1 = Monday ... 6 = Saturday */
+  day_of_week: number;
+  /** 1 ... 8 */
+  pair_number: number;
+}
+
+export type ScheduleSlotIn = Pick<
+  ScheduleSlot,
+  'group_id' | 'subject_id' | 'teacher_id' | 'room' | 'day_of_week' | 'pair_number'
+>;
+
 /** Every error body is `{detail}`; a 422 also lists the invalid fields. */
 export interface ApiErrorBody {
   detail: string;

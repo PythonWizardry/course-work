@@ -6,6 +6,11 @@ export async function listSubjects(limit: number, offset: number): Promise<Page<
   return data;
 }
 
+/** All subjects in one request, for dropdowns (the API caps a page at 100). */
+export async function listAllSubjects(): Promise<Subject[]> {
+  return (await listSubjects(100, 0)).items;
+}
+
 export async function createSubject(body: SubjectIn): Promise<Subject> {
   const { data } = await api.post<Subject>('/subjects', body);
   return data;

@@ -6,6 +6,7 @@ import { FullPageLoader } from './components/FullPageLoader.tsx';
 import { AppLayout } from './layout/AppLayout.tsx';
 import { homePath } from './layout/navigation.ts';
 import { GroupsPage } from './pages/admin/GroupsPage.tsx';
+import { SchedulePage } from './pages/admin/SchedulePage.tsx';
 import { StudentsPage } from './pages/admin/StudentsPage.tsx';
 import { SubjectsPage } from './pages/admin/SubjectsPage.tsx';
 import { TeachersPage } from './pages/admin/TeachersPage.tsx';
@@ -33,7 +34,7 @@ export default function App() {
             <Route path="/admin/subjects" element={<SubjectsPage />} />
             <Route path="/admin/teachers" element={<TeachersPage />} />
             <Route path="/admin/students" element={<StudentsPage />} />
-            <Route path="/admin/schedule" element={<PlaceholderPage title="Schedule" phase={10} />} />
+            <Route path="/admin/schedule" element={<SchedulePage />} />
             <Route path="/admin/gradebooks" element={<PlaceholderPage title="Gradebooks" phase={10} />} />
             <Route path="/admin/reports" element={<PlaceholderPage title="Reports" phase={13} />} />
             <Route path="/admin/settings" element={<PlaceholderPage title="Settings" phase={10} />} />
