@@ -81,12 +81,12 @@ def test_add_slot_stores_every_field(world: World) -> None:
 
 
 def test_group_cannot_have_two_classes_at_once(world: World) -> None:
-    with pytest.raises(ConflictError, match="Group 'KN-21' already has a class"):
+    with pytest.raises(ConflictError, match="Group 'KN-21' already has a class on Monday, pair 1"):
         world.service.add_slot(world.elsewhere(group_id=world.group.id))
 
 
 def test_teacher_cannot_be_in_two_classes_at_once(world: World) -> None:
-    with pytest.raises(ConflictError, match="Iryna Melnyk already teaches on day 1, pair 1"):
+    with pytest.raises(ConflictError, match="Iryna Melnyk already teaches on Monday, pair 1"):
         world.service.add_slot(world.elsewhere(teacher_id=world.teacher.id))
 
 

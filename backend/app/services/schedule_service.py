@@ -3,6 +3,9 @@ from app.repositories import IRepository
 from app.schemas.schedule import ScheduleSlotIn
 from app.services.exceptions import ConflictError, NotFoundError
 
+# day_of_week 1..6 (the schema checks the range), for messages people read.
+DAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+
 
 class ScheduleService:
     """Builds the class schedule and refuses slots that clash with existing ones."""
@@ -101,7 +104,7 @@ class ScheduleService:
         `ignore_id` is the slot being edited: it must not clash with itself.
         """
         time = {"day_of_week": data.day_of_week, "pair_number": data.pair_number}
-        when = f"on day {data.day_of_week}, pair {data.pair_number}"
+        when = f"on {DAY_NAMES[data.day_of_week - 1]}, pair {data.pair_number}"
         if self._is_taken(ignore_id, group_id=group.id, **time):
             raise ConflictError(f"Group '{group.name}' already has a class {when}")
         if self._is_taken(ignore_id, teacher_id=teacher.id, **time):
