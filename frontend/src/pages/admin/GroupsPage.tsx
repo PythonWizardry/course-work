@@ -50,7 +50,7 @@ export function GroupsPage() {
       )}
       {groupsQuery.data && (
         <Paper withBorder radius="lg">
-          <Table.ScrollContainer minWidth={640}>
+          <Table.ScrollContainer type="native" minWidth={640}>
             <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
               <Table.Thead>
                 <Table.Tr>

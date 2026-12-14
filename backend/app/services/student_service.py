@@ -1,7 +1,7 @@
 from typing import Any
 
 from app.core.security import hash_password
-from app.models import Group, Student, User, UserRole
+from app.models import Grade, Group, Student, User, UserRole
 from app.repositories import IRepository
 from app.schemas.student import StudentCreate, StudentUpdate
 from app.services.accounts import ensure_email_is_free, update_account
@@ -16,10 +16,12 @@ class StudentService:
         students: IRepository[Student],
         users: IRepository[User],
         groups: IRepository[Group],
+        grades: IRepository[Grade],
     ) -> None:
         self.students = students
         self.users = users
         self.groups = groups
+        self.grades = grades  # read only: may the student be deleted?
 
     def list_page(
         self,
@@ -78,9 +80,12 @@ class StudentService:
 
     def delete(self, student_id: int) -> None:
         student = self.get(student_id)
+        # Checked first for a clear message; the DB foreign key would refuse it anyway (-> 409).
+        if self.grades.count(student_id=student.id):
+            raise ConflictError(
+                f"Student '{student.full_name}' has grades; deactivate the student instead"
+            )
         user = student.user
-        # A student who has grades can't be deleted: the first delete fails with an
-        # IntegrityError (-> 409) and the user is left untouched.
         self.students.delete(student)
         self.users.delete(user)
 

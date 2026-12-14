@@ -1,17 +1,25 @@
 from app.core.security import hash_password
-from app.models import Teacher, User, UserRole
+from app.models import Grade, ScheduleSlot, Teacher, User, UserRole
 from app.repositories import IRepository
 from app.schemas.teacher import TeacherCreate, TeacherUpdate
 from app.services.accounts import ensure_email_is_free, update_account
-from app.services.exceptions import NotFoundError
+from app.services.exceptions import ConflictError, NotFoundError
 
 
 class TeacherService:
     """A teacher is a Teacher profile plus a linked User (the login account); kept in sync here."""
 
-    def __init__(self, teachers: IRepository[Teacher], users: IRepository[User]) -> None:
+    def __init__(
+        self,
+        teachers: IRepository[Teacher],
+        users: IRepository[User],
+        grades: IRepository[Grade],
+        slots: IRepository[ScheduleSlot],
+    ) -> None:
         self.teachers = teachers
         self.users = users
+        self.grades = grades  # read only: may the teacher be deleted?
+        self.slots = slots
 
     def list_page(self, limit: int, offset: int) -> tuple[list[Teacher], int]:
         """One page of teachers and the total number of teachers."""
@@ -55,8 +63,17 @@ class TeacherService:
 
     def delete(self, teacher_id: int) -> None:
         teacher = self.get(teacher_id)
+        # Checked first for a clear message; the DB foreign keys would refuse it anyway (-> 409).
+        used_by = []
+        if self.grades.count(teacher_id=teacher.id):
+            used_by.append("grades")
+        if self.slots.count(teacher_id=teacher.id):
+            used_by.append("classes in the schedule")
+        if used_by:
+            raise ConflictError(
+                f"Teacher '{teacher.full_name}' has {' and '.join(used_by)}; "
+                "deactivate the teacher instead"
+            )
         user = teacher.user
-        # If grades or schedule slots reference the teacher, the first delete fails with an
-        # IntegrityError (-> 409) and the user is left untouched.
         self.teachers.delete(teacher)
         self.users.delete(user)

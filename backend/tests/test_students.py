@@ -626,3 +626,7 @@ def test_delete_student_with_grades_is_409(
     response = client.delete(f"{URL}/{student.id}", headers=admin_headers)
 
     assert response.status_code == 409
+    assert response.json()["detail"] == (
+        "Student 'Anna Boiko' has grades; deactivate the student instead"
+    )
+    assert client.get(f"{URL}/{student.id}", headers=admin_headers).status_code == 200

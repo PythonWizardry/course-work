@@ -5,7 +5,18 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Group, ScheduleSlot, Subject, Teacher, User, UserRole
+from app.models import (
+    AssessmentType,
+    Grade,
+    GradeStatus,
+    Group,
+    ScheduleSlot,
+    Student,
+    Subject,
+    Teacher,
+    User,
+    UserRole,
+)
 from tests.conftest import login, make_user
 
 URL = "/api/v1/teachers"
@@ -372,3 +383,36 @@ def test_delete_teacher_with_schedule_is_409(
     response = client.delete(f"{URL}/{teacher.id}", headers=admin_headers)
 
     assert response.status_code == 409
+    assert response.json()["detail"] == (
+        "Teacher 'Ivan Petrenko' has classes in the schedule; deactivate the teacher instead"
+    )
+
+
+def test_delete_teacher_with_grades_is_409_and_keeps_the_account(
+    client: TestClient, admin_headers: dict, db_session: Session
+) -> None:
+    teacher = db_session.get(Teacher, create_teacher(client, admin_headers)["id"])
+    db_session.add(
+        Grade(
+            student=Student(
+                user=make_user(db_session, "s@example.edu", role=UserRole.STUDENT),
+                group=Group(name="KN-21", faculty="F", specialty="S", year_of_study=2),
+                full_name="S",
+                record_book_no="RB-1",
+            ),
+            subject=Subject(name="Databases", ects_credits=5),
+            teacher=teacher,
+            type=AssessmentType.EXAM,
+            semester=3,
+            status=GradeStatus.NOT_GRADED,
+        )
+    )
+    db_session.flush()
+
+    response = client.delete(f"{URL}/{teacher.id}", headers=admin_headers)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == (
+        "Teacher 'Ivan Petrenko' has grades; deactivate the teacher instead"
+    )
+    assert client.get(f"{URL}/{teacher.id}", headers=admin_headers).status_code == 200

@@ -6,6 +6,11 @@ export async function listGroups(limit: number, offset: number): Promise<Page<Gr
   return data;
 }
 
+/** All groups in one request, for dropdowns (the API caps a page at 100; a faculty has far fewer groups). */
+export async function listAllGroups(): Promise<Group[]> {
+  return (await listGroups(100, 0)).items;
+}
+
 export async function createGroup(body: GroupIn): Promise<Group> {
   const { data } = await api.post<Group>('/groups', body);
   return data;

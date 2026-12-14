@@ -50,7 +50,7 @@ export function SubjectsPage() {
       )}
       {subjectsQuery.data && (
         <Paper withBorder radius="lg">
-          <Table.ScrollContainer minWidth={480}>
+          <Table.ScrollContainer type="native" minWidth={480}>
             <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
               <Table.Thead>
                 <Table.Tr>

@@ -13,6 +13,7 @@ from app.core.database import get_db
 from app.core.security import decode_access_token
 from app.facades.gradebook import GradebookFacade, create_gradebook_facade
 from app.models import (
+    Grade,
     Group,
     ScheduleSlot,
     Student,
@@ -69,7 +70,12 @@ def get_subject_service(db: DbSession) -> SubjectService:
 
 
 def get_teacher_service(db: DbSession) -> TeacherService:
-    return TeacherService(SqlAlchemyRepository(db, Teacher), SqlAlchemyRepository(db, User))
+    return TeacherService(
+        SqlAlchemyRepository(db, Teacher),
+        SqlAlchemyRepository(db, User),
+        SqlAlchemyRepository(db, Grade),
+        SqlAlchemyRepository(db, ScheduleSlot),
+    )
 
 
 def get_settings_service(db: DbSession) -> SettingsService:
@@ -81,6 +87,7 @@ def get_student_service(db: DbSession) -> StudentService:
         SqlAlchemyRepository(db, Student),
         SqlAlchemyRepository(db, User),
         SqlAlchemyRepository(db, Group),
+        SqlAlchemyRepository(db, Grade),
     )
 
 
