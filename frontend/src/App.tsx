@@ -15,6 +15,7 @@ import { TeachersPage } from './pages/admin/TeachersPage.tsx';
 import { LoginPage } from './pages/auth/LoginPage.tsx';
 import { MySchedulePage } from './pages/MySchedulePage.tsx';
 import { PlaceholderPage } from './pages/PlaceholderPage.tsx';
+import { DebtsPage } from './pages/student/DebtsPage.tsx';
 import { GradesPage } from './pages/student/GradesPage.tsx';
 import { ProfilePage } from './pages/student/ProfilePage.tsx';
 import { GradebookPage } from './pages/teacher/GradebookPage.tsx';
@@ -54,8 +55,8 @@ export default function App() {
           <Route element={<RequireAuth roles={['STUDENT']} />}>
             <Route path="/student/profile" element={<ProfilePage />} />
             <Route path="/student/grades" element={<GradesPage />} />
-            <Route path="/student/debts" element={<PlaceholderPage title="Debts" phase={12} />} />
-            <Route path="/student/schedule" element={<PlaceholderPage title="Schedule" phase={12} />} />
+            <Route path="/student/debts" element={<DebtsPage />} />
+            <Route path="/student/schedule" element={<MySchedulePage secondLine="teacher" />} />
           </Route>
         </Route>
       </Route>

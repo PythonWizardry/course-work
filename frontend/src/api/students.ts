@@ -1,5 +1,13 @@
 import { api } from './client.ts';
-import type { Page, Student, StudentCreate, StudentFilters, StudentGrades, StudentUpdate } from './types.ts';
+import type {
+  Page,
+  Student,
+  StudentCreate,
+  StudentFilters,
+  StudentGrade,
+  StudentGrades,
+  StudentUpdate,
+} from './types.ts';
 
 export async function listStudents(
   limit: number,
@@ -34,5 +42,11 @@ export async function getMyProfile(): Promise<Student> {
 /** The logged-in student's grades of all semesters, with the stored average and debt count. */
 export async function getMyGrades(): Promise<StudentGrades> {
   const { data } = await api.get<StudentGrades>('/students/me/grades');
+  return data;
+}
+
+/** The logged-in student's academic debts: grades in the DEBT or COMMISSION state. */
+export async function getMyDebts(): Promise<StudentGrade[]> {
+  const { data } = await api.get<StudentGrade[]>('/students/me/debts');
   return data;
 }

@@ -25,7 +25,7 @@ export const NAV_ITEMS: Record<UserRole, NavItem[]> = {
     { label: 'Profile', path: '/student/profile' },
     { label: 'My grades', path: '/student/grades' },
     { label: 'Debts', path: '/student/debts' },
-    { label: 'Schedule', path: '/student/schedule' },
+    { label: 'My schedule', path: '/student/schedule' },
   ],
 };
 
