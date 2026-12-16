@@ -156,6 +156,15 @@ export interface GradebookOpen {
   type: AssessmentType;
 }
 
+/** Which average-grade formula the backend uses (its Strategy pattern). */
+export type AverageStrategy = 'simple' | 'credit_weighted' | 'semester';
+
+/** GET and PUT /settings (PUT replaces both). */
+export interface SystemSettings {
+  pass_threshold: number;
+  average_strategy: AverageStrategy;
+}
+
 /** Every error body is `{detail}`; a 422 also lists the invalid fields. */
 export interface ApiErrorBody {
   detail: string;

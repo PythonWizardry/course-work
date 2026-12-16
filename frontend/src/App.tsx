@@ -8,6 +8,7 @@ import { homePath } from './layout/navigation.ts';
 import { GradebooksPage } from './pages/admin/GradebooksPage.tsx';
 import { GroupsPage } from './pages/admin/GroupsPage.tsx';
 import { SchedulePage } from './pages/admin/SchedulePage.tsx';
+import { SettingsPage } from './pages/admin/SettingsPage.tsx';
 import { StudentsPage } from './pages/admin/StudentsPage.tsx';
 import { SubjectsPage } from './pages/admin/SubjectsPage.tsx';
 import { TeachersPage } from './pages/admin/TeachersPage.tsx';
@@ -38,7 +39,7 @@ export default function App() {
             <Route path="/admin/schedule" element={<SchedulePage />} />
             <Route path="/admin/gradebooks" element={<GradebooksPage />} />
             <Route path="/admin/reports" element={<PlaceholderPage title="Reports" phase={13} />} />
-            <Route path="/admin/settings" element={<PlaceholderPage title="Settings" phase={10} />} />
+            <Route path="/admin/settings" element={<SettingsPage />} />
           </Route>
 
           <Route element={<RequireAuth roles={['TEACHER']} />}>
