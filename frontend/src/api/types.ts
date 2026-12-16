@@ -186,6 +186,24 @@ export interface SystemSettings {
   average_strategy: AverageStrategy;
 }
 
+export type ReportType = 'group-performance' | 'teacher-statistics' | 'academic-debts';
+
+/** Filters of a report; teacher statistics ignores them. */
+export interface ReportFilters {
+  group_id: number | null;
+  year_of_study: number | null;
+}
+
+/** One table line: column name -> value. */
+export type ReportRow = Record<string, string | number | null>;
+
+/** Every report has this shape (the backend's Template Method `Report.generate()`). */
+export interface Report {
+  title: string;
+  columns: string[];
+  rows: ReportRow[];
+}
+
 /** Every error body is `{detail}`; a 422 also lists the invalid fields. */
 export interface ApiErrorBody {
   detail: string;

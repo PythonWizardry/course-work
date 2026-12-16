@@ -14,7 +14,7 @@ import { SubjectsPage } from './pages/admin/SubjectsPage.tsx';
 import { TeachersPage } from './pages/admin/TeachersPage.tsx';
 import { LoginPage } from './pages/auth/LoginPage.tsx';
 import { MySchedulePage } from './pages/MySchedulePage.tsx';
-import { PlaceholderPage } from './pages/PlaceholderPage.tsx';
+import { ReportsPage } from './pages/reports/ReportsPage.tsx';
 import { DebtsPage } from './pages/student/DebtsPage.tsx';
 import { GradesPage } from './pages/student/GradesPage.tsx';
 import { ProfilePage } from './pages/student/ProfilePage.tsx';
@@ -43,7 +43,7 @@ export default function App() {
             <Route path="/admin/students" element={<StudentsPage />} />
             <Route path="/admin/schedule" element={<SchedulePage />} />
             <Route path="/admin/gradebooks" element={<GradebooksPage />} />
-            <Route path="/admin/reports" element={<PlaceholderPage title="Reports" phase={13} />} />
+            <Route path="/admin/reports" element={<ReportsPage />} />
             <Route path="/admin/settings" element={<SettingsPage />} />
           </Route>
 
