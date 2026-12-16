@@ -13,10 +13,40 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d student_records"]
+      # -h: over TCP, because the temporary server of the very first start answers only on the socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d student_records"]
       interval: 5s
       timeout: 3s
       retries: 10
+
+  backend:
+    build: ./backend
+    container_name: student_records_backend
+    environment:
+      # Inside the compose network the database is "db", on its own port 5432
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/student_records
+      # A demo default so that one command is enough; set JWT_SECRET_KEY for anything but a local demo
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-demo-secret-change-me-in-production}
+      CORS_ORIGINS: '["http://localhost:5173"]'
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  frontend:
+    build: ./frontend
+    container_name: student_records_frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   pgdata:

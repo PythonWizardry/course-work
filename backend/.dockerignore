@@ -1,0 +1,8 @@
+# Secrets and local files must not get into the image
+.env
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.coverage
+tests
