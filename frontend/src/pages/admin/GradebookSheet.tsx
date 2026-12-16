@@ -1,8 +1,8 @@
 import { Paper, Table } from '@mantine/core';
 
 import type { GradebookRow, Teacher } from '../../api/types.ts';
+import { ASSESSMENT_LABELS } from '../../components/assessmentTypes.ts';
 import { GradeStateBadge } from '../../components/GradeStateBadge.tsx';
-import { ASSESSMENT_LABELS } from './assessmentTypes.ts';
 
 interface GradebookSheetProps {
   rows: GradebookRow[];

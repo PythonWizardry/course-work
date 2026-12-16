@@ -147,6 +147,13 @@ export interface GradebookRow extends Grade {
   record_book_no: string;
 }
 
+/** A row assigned to the logged-in teacher, with the student's current group. */
+export interface TeacherGrade extends GradebookRow {
+  group_id: number;
+  group_name: string;
+  subject_name: string;
+}
+
 /** Body of POST /gradebooks. */
 export interface GradebookOpen {
   group_id: number;

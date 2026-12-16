@@ -5,10 +5,10 @@ import { useState } from 'react';
 import { getErrorMessage } from '../../api/client.ts';
 import { getGroupGradebook, openGradebook } from '../../api/gradebooks.ts';
 import type { AssessmentType, Grade, GradebookOpen } from '../../api/types.ts';
+import { ASSESSMENT_LABELS } from '../../components/assessmentTypes.ts';
 import { useAllGroups } from '../../hooks/useAllGroups.ts';
 import { useAllSubjects } from '../../hooks/useAllSubjects.ts';
 import { useAllTeachers } from '../../hooks/useAllTeachers.ts';
-import { ASSESSMENT_LABELS } from './assessmentTypes.ts';
 import { GradebookSheet } from './GradebookSheet.tsx';
 
 const TYPE_OPTIONS = [
