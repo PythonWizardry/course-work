@@ -120,6 +120,42 @@ export type ScheduleSlotIn = Pick<
   'group_id' | 'subject_id' | 'teacher_id' | 'room' | 'day_of_week' | 'pair_number'
 >;
 
+export type AssessmentType = 'CREDIT' | 'EXAM';
+
+/** The four states of the backend's State pattern (`Grade.status`). */
+export type GradeStatus = 'NOT_GRADED' | 'PASSED' | 'DEBT' | 'COMMISSION';
+
+/** One grade row: the current state of one student in one subject and semester. */
+export interface Grade {
+  id: number;
+  student_id: number;
+  subject_id: number;
+  /** The teacher the gradebook was opened for; only they can record the grade. */
+  teacher_id: number;
+  type: AssessmentType;
+  semester: number;
+  /** null until the first grading */
+  score: number | null;
+  attempt: number;
+  status: GradeStatus;
+  is_debt: boolean;
+}
+
+/** A row of a group gradebook: the grade with the student's name. */
+export interface GradebookRow extends Grade {
+  student_name: string;
+  record_book_no: string;
+}
+
+/** Body of POST /gradebooks. */
+export interface GradebookOpen {
+  group_id: number;
+  subject_id: number;
+  teacher_id: number;
+  semester: number;
+  type: AssessmentType;
+}
+
 /** Every error body is `{detail}`; a 422 also lists the invalid fields. */
 export interface ApiErrorBody {
   detail: string;
