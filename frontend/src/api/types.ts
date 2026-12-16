@@ -154,6 +154,20 @@ export interface TeacherGrade extends GradebookRow {
   subject_name: string;
 }
 
+/** A grade as the student sees it: with the subject and teacher names. */
+export interface StudentGrade extends Grade {
+  subject_name: string;
+  ects_credits: number;
+  teacher_name: string;
+}
+
+/** GET /students/me/grades: the stored average and debt count, and every grade. */
+export interface StudentGrades {
+  average_grade: number | null;
+  debts_count: number;
+  grades: StudentGrade[];
+}
+
 /** Body of POST /gradebooks. */
 export interface GradebookOpen {
   group_id: number;
